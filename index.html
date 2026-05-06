@@ -1,0 +1,2311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>🐄 DairyAI Pro — Smart Farm Management</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root {
+  --bg:#0d1117;--bg2:#161b22;--bg3:#1c2230;--surface:#1e2737;--surface2:#243044;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.12);
+  --accent:#22c55e;--accent-dim:rgba(34,197,94,0.12);--accent-glow:0 0 20px rgba(34,197,94,0.3);
+  --amber:#f59e0b;--amber-dim:rgba(245,158,11,0.12);
+  --blue:#3b82f6;--blue-dim:rgba(59,130,246,0.12);
+  --rose:#f43f5e;--rose-dim:rgba(244,63,94,0.12);
+  --purple:#a78bfa;--purple-dim:rgba(167,139,250,0.12);
+  --cyan:#22d3ee;--orange:#fb923c;
+  --txt:#e2e8f0;--txt2:#94a3b8;--txt3:#64748b;
+  --radius:14px;--radius-sm:8px;
+  --shadow:0 4px 24px rgba(0,0,0,0.4);--shadow-lg:0 12px 48px rgba(0,0,0,0.6);
+  --sidebar-w:260px;--topbar-h:68px;
+  --ease:cubic-bezier(0.4,0,0.2,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--txt);display:flex;min-height:100vh;font-size:14px;overflow-x:hidden}
+a{text-decoration:none;color:inherit}
+input,select,button,textarea{font-family:inherit;font-size:14px}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:99px}
+
+/* AUTH SCREEN */
+.auth-screen{position:fixed;inset:0;background:linear-gradient(135deg,#0d1117 0%,#161b22 50%,#1c2230 100%);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto;}
+.auth-screen::before{content:'';position:absolute;top:-150px;right:-150px;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(34,197,94,0.15),transparent 70%);pointer-events:none;}
+.auth-screen::after{content:'';position:absolute;bottom:-150px;left:-150px;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(59,130,246,0.1),transparent 70%);pointer-events:none;}
+.auth-container{display:flex;width:100%;max-width:1000px;background:var(--bg2);border-radius:24px;border:1px solid var(--border2);box-shadow:var(--shadow-lg);overflow:hidden;position:relative;z-index:1;min-height:600px;}
+.auth-left{flex:1;background:linear-gradient(135deg,rgba(34,197,94,0.15),rgba(59,130,246,0.1));padding:48px 40px;display:flex;flex-direction:column;justify-content:space-between;border-right:1px solid var(--border);position:relative;overflow:hidden;}
+.auth-left::before{content:'🐄';position:absolute;font-size:18rem;opacity:0.04;right:-50px;bottom:-80px;transform:rotate(-15deg);}
+.auth-brand{display:flex;align-items:center;gap:14px;position:relative;z-index:1;}
+.auth-brand-logo{width:54px;height:54px;border-radius:14px;background:linear-gradient(135deg,#22c55e,#16a34a);display:flex;align-items:center;justify-content:center;font-size:1.7rem;box-shadow:var(--accent-glow);}
+.auth-brand-name{font-family:'Playfair Display',serif;font-size:1.6rem;color:#fff;line-height:1}
+.auth-brand-sub{font-size:0.7rem;color:var(--txt3);margin-top:4px;letter-spacing:0.1em;text-transform:uppercase}
+.auth-hero{position:relative;z-index:1;}
+.auth-hero h1{font-family:'Playfair Display',serif;font-size:2.2rem;color:#fff;line-height:1.2;margin-bottom:14px;}
+.auth-hero p{color:var(--txt2);font-size:0.95rem;line-height:1.6;margin-bottom:24px;}
+.auth-features{display:flex;flex-direction:column;gap:12px;position:relative;z-index:1;}
+.auth-feature{display:flex;align-items:center;gap:12px;color:var(--txt2);font-size:0.85rem;}
+.auth-feature-icon{width:32px;height:32px;border-radius:8px;background:rgba(34,197,94,0.15);display:flex;align-items:center;justify-content:center;font-size:0.95rem;flex-shrink:0;}
+.auth-right{flex:1;padding:48px 40px;display:flex;flex-direction:column;justify-content:center;}
+.role-tabs{display:flex;background:var(--bg3);border-radius:12px;padding:4px;margin-bottom:24px;border:1px solid var(--border);}
+.role-tab{flex:1;padding:10px 14px;border:none;background:none;cursor:pointer;color:var(--txt3);font-weight:600;font-size:0.85rem;border-radius:8px;transition:all 0.25s var(--ease);display:flex;align-items:center;justify-content:center;gap:6px;}
+.role-tab.active{background:linear-gradient(135deg,#22c55e,#16a34a);color:#0d1117;box-shadow:0 2px 12px rgba(34,197,94,0.3);}
+.role-tab.admin.active{background:linear-gradient(135deg,#a78bfa,#7c3aed);color:#fff;box-shadow:0 2px 12px rgba(167,139,250,0.3);}
+.auth-form-header{margin-bottom:22px;}
+.auth-form-header h2{font-family:'Playfair Display',serif;font-size:1.5rem;color:#fff;margin-bottom:4px;}
+.auth-form-header p{font-size:0.83rem;color:var(--txt3);}
+.auth-form{display:flex;flex-direction:column;gap:14px;}
+.auth-field{display:flex;flex-direction:column;gap:6px;}
+.auth-field label{font-size:0.72rem;font-weight:700;color:var(--txt3);text-transform:uppercase;letter-spacing:0.07em;}
+.auth-field input,.auth-field select{padding:11px 14px;border:1.5px solid var(--border);border-radius:10px;background:var(--bg3);color:var(--txt);outline:none;transition:all 0.2s;}
+.auth-field input:focus,.auth-field select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(34,197,94,0.1);}
+.auth-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.auth-btn{padding:13px;border:none;border-radius:10px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#0d1117;font-weight:700;font-size:0.92rem;cursor:pointer;transition:all 0.25s;margin-top:6px;}
+.auth-btn:hover{box-shadow:0 6px 20px rgba(34,197,94,0.4);transform:translateY(-1px);}
+.auth-btn.admin{background:linear-gradient(135deg,#a78bfa,#7c3aed);color:#fff;}
+.auth-btn.admin:hover{box-shadow:0 6px 20px rgba(167,139,250,0.4);}
+.auth-switch{text-align:center;font-size:0.85rem;color:var(--txt3);margin-top:14px;}
+.auth-switch a{color:var(--accent);font-weight:600;cursor:pointer;}
+.auth-switch a:hover{text-decoration:underline;}
+.auth-error{background:rgba(244,63,94,0.1);border:1px solid rgba(244,63,94,0.3);color:#fca5a5;padding:10px 14px;border-radius:8px;font-size:0.82rem;display:none;}
+.auth-error.show{display:block;animation:fadeUp 0.25s ease;}
+.auth-success{background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.3);color:#86efac;padding:10px 14px;border-radius:8px;font-size:0.82rem;display:none;}
+.auth-success.show{display:block;animation:fadeUp 0.25s ease;}
+.auth-divider{display:flex;align-items:center;gap:12px;margin:16px 0;color:var(--txt3);font-size:0.75rem;}
+.auth-divider::before,.auth-divider::after{content:'';flex:1;height:1px;background:var(--border);}
+.demo-cred{background:var(--bg3);border:1px dashed var(--border2);border-radius:8px;padding:10px 14px;font-size:0.75rem;color:var(--txt3);line-height:1.6;}
+.demo-cred strong{color:var(--txt2);}
+@media(max-width:820px){.auth-container{flex-direction:column;}.auth-left{padding:32px 28px;}.auth-right{padding:32px 28px;}}
+
+/* USER MENU */
+.user-menu{position:relative;}
+.user-chip{display:flex;align-items:center;gap:8px;background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:5px 10px 5px 5px;font-size:0.78rem;color:var(--txt2);cursor:pointer;transition:all 0.2s;}
+.user-chip:hover{border-color:var(--border2);background:var(--surface);}
+.user-avatar{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#22c55e,#16a34a);display:flex;align-items:center;justify-content:center;font-size:0.78rem;color:#0d1117;font-weight:700;}
+.user-avatar.admin{background:linear-gradient(135deg,#a78bfa,#7c3aed);color:#fff;}
+.user-dropdown{position:absolute;top:calc(100% + 8px);right:0;background:var(--bg2);border:1px solid var(--border2);border-radius:12px;box-shadow:var(--shadow-lg);min-width:220px;padding:8px;z-index:100;display:none;animation:fadeUp 0.2s ease;}
+.user-dropdown.open{display:block;}
+.user-dropdown-header{padding:12px 14px;border-bottom:1px solid var(--border);margin-bottom:6px;}
+.user-dropdown-name{font-weight:600;color:#fff;font-size:0.88rem;}
+.user-dropdown-email{font-size:0.74rem;color:var(--txt3);margin-top:2px;}
+.user-dropdown-role{display:inline-block;margin-top:6px;font-size:0.65rem;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--accent-dim);color:var(--accent);text-transform:uppercase;letter-spacing:0.06em;}
+.user-dropdown-role.admin{background:rgba(167,139,250,0.15);color:#a78bfa;}
+.user-dropdown-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;cursor:pointer;color:var(--txt2);font-size:0.85rem;transition:all 0.15s;}
+.user-dropdown-item:hover{background:rgba(255,255,255,0.05);color:var(--txt);}
+.user-dropdown-item.danger{color:var(--rose);}
+.user-dropdown-item.danger:hover{background:var(--rose-dim);}
+
+/* SIDEBAR */
+.sidebar{width:var(--sidebar-w);min-height:100vh;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;z-index:100;transition:transform 0.3s var(--ease);}
+.sidebar.hidden{transform:translateX(-100%)}
+.brand{display:flex;align-items:center;gap:12px;padding:24px 20px 20px;border-bottom:1px solid var(--border);}
+.brand-logo{width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,#22c55e,#16a34a);display:flex;align-items:center;justify-content:center;font-size:1.3rem;box-shadow:var(--accent-glow);flex-shrink:0;}
+.brand-name{font-family:'Playfair Display',serif;font-size:1.2rem;color:#fff;line-height:1}
+.brand-sub{font-size:0.65rem;color:var(--txt3);margin-top:3px;letter-spacing:0.08em;text-transform:uppercase}
+.nav-section-label{padding:16px 20px 6px;font-size:0.6rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--txt3);font-weight:600;}
+.nav-links{list-style:none;padding:0 10px;flex:1}
+.nav-links li{margin:2px 0}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--radius-sm);font-weight:500;color:var(--txt2);cursor:pointer;transition:all 0.2s var(--ease);font-size:0.88rem;}
+.nav-item:hover{background:rgba(255,255,255,0.06);color:var(--txt)}
+.nav-item.active{background:var(--accent-dim);color:var(--accent)}
+.nav-icon{font-size:1rem;width:20px;text-align:center;flex-shrink:0}
+.nav-badge{margin-left:auto;background:var(--rose);color:#fff;font-size:0.6rem;font-weight:700;padding:1px 6px;border-radius:99px;}
+.sidebar-footer{padding:16px 20px;border-top:1px solid var(--border);}
+.farm-status{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--bg3);border-radius:var(--radius-sm);border:1px solid var(--border);}
+.status-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+.status-label{font-size:0.73rem;color:var(--txt2)}
+.status-val{font-size:0.73rem;color:var(--accent);margin-left:auto;font-weight:600}
+
+/* MAIN */
+.main-content{margin-left:var(--sidebar-w);flex:1;min-height:100vh;display:flex;flex-direction:column;transition:margin-left 0.3s var(--ease);background:var(--bg);}
+.main-content.full{margin-left:0}
+
+/* TOPBAR */
+.topbar{height:var(--topbar-h);background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 24px;position:sticky;top:0;z-index:50;backdrop-filter:blur(12px);}
+.topbar-left{display:flex;align-items:center;gap:14px}
+.menu-btn{background:none;border:none;cursor:pointer;color:var(--txt2);padding:6px;border-radius:6px;transition:all 0.2s;display:flex;align-items:center;}
+.menu-btn:hover{background:rgba(255,255,255,0.08);color:var(--txt)}
+.page-title{font-family:'Playfair Display',serif;font-size:1.3rem;color:#fff}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.chip{display:flex;align-items:center;gap:6px;background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:6px 14px;font-size:0.78rem;color:var(--txt2);cursor:default;transition:all 0.2s;}
+.chip-green{border-color:var(--accent-dim);color:var(--accent);background:rgba(34,197,94,0.06)}
+.notif-btn{width:36px;height:36px;border-radius:50%;background:var(--bg3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;transition:all 0.2s;color:var(--txt2);font-size:1rem;}
+.notif-dot{position:absolute;top:4px;right:4px;width:7px;height:7px;background:var(--rose);border-radius:50%;border:1.5px solid var(--bg2);}
+.alert-bar{background:linear-gradient(90deg,rgba(245,158,11,0.15),rgba(245,158,11,0.05));border-bottom:1px solid rgba(245,158,11,0.25);padding:9px 24px;font-size:0.82rem;color:#fbbf24;display:flex;align-items:center;gap:8px;}
+.alert-bar-close{margin-left:auto;cursor:pointer;color:var(--txt3);font-size:1rem;background:none;border:none;}
+
+/* PAGES */
+.page{display:none;padding:24px;flex:1;animation:fadeUp 0.35s var(--ease)}
+.page.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.page-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.page-header-info h2{font-family:'Playfair Display',serif;font-size:1.4rem;color:#fff}
+.page-header-info p{font-size:0.8rem;color:var(--txt3);margin-top:3px}
+.page-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+/* KPI CARDS */
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:20px}
+.kpi-card{background:var(--surface);border-radius:var(--radius);padding:20px;border:1px solid var(--border);position:relative;overflow:hidden;transition:all 0.25s var(--ease);cursor:default;}
+.kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--card-accent),transparent);}
+.kpi-card:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:var(--border2)}
+.kpi-card.green{--card-accent:var(--accent)}.kpi-card.blue{--card-accent:var(--blue)}.kpi-card.amber{--card-accent:var(--amber)}.kpi-card.rose{--card-accent:var(--rose)}.kpi-card.purple{--card-accent:var(--purple)}
+.kpi-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px}
+.kpi-icon-wrap{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;}
+.kpi-card.green .kpi-icon-wrap{background:var(--accent-dim)}.kpi-card.blue .kpi-icon-wrap{background:var(--blue-dim)}.kpi-card.amber .kpi-icon-wrap{background:var(--amber-dim)}.kpi-card.rose .kpi-icon-wrap{background:var(--rose-dim)}
+.kpi-trend{font-size:0.72rem;font-weight:600;padding:2px 8px;border-radius:99px;}
+.kpi-trend.up{background:var(--accent-dim);color:var(--accent)}.kpi-trend.down{background:var(--rose-dim);color:var(--rose)}.kpi-trend.flat{background:rgba(100,116,139,0.15);color:var(--txt3)}
+.kpi-value{font-family:'Playfair Display',serif;font-size:2.2rem;color:#fff;line-height:1;margin-bottom:4px}
+.kpi-label{font-size:0.72rem;font-weight:600;color:var(--txt3);text-transform:uppercase;letter-spacing:0.07em}
+.kpi-sub{font-size:0.73rem;color:var(--txt2);margin-top:5px}
+
+/* CHARTS */
+.charts-row{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:16px}
+.chart-card{background:var(--surface);border-radius:var(--radius);padding:20px;border:1px solid var(--border);}
+.chart-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.chart-title{font-weight:600;font-size:0.82rem;color:var(--txt2);text-transform:uppercase;letter-spacing:0.06em}
+.chart-badge{font-size:0.7rem;padding:2px 8px;border-radius:99px;background:var(--accent-dim);color:var(--accent);font-weight:600;}
+
+/* TABLE */
+.table-card{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);overflow:hidden;margin-bottom:16px;}
+.table-header-row{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--border);background:var(--bg3);}
+.table-label{font-weight:600;font-size:0.8rem;text-transform:uppercase;letter-spacing:0.07em;color:var(--txt2)}
+.data-table{width:100%;border-collapse:collapse}
+.data-table th{background:var(--bg3);padding:10px 16px;text-align:left;font-size:0.7rem;font-weight:700;color:var(--txt3);text-transform:uppercase;letter-spacing:0.08em;border-bottom:1px solid var(--border);}
+.data-table td{padding:11px 16px;border-bottom:1px solid var(--border);font-size:0.84rem;vertical-align:middle;color:var(--txt);}
+.data-table tr:last-child td{border-bottom:none}
+.data-table tbody tr{transition:background 0.15s}
+.data-table tbody tr:hover td{background:rgba(255,255,255,0.03)}
+.loading{text-align:center;color:var(--txt3);font-style:italic;padding:28px!important}
+.search-filter-bar{display:flex;gap:10px;align-items:center;padding:12px 18px;border-bottom:1px solid var(--border);background:var(--bg3);flex-wrap:wrap;}
+.search-input{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:7px 12px 7px 32px;color:var(--txt);outline:none;width:200px;transition:border-color 0.2s;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='%2364748b' viewBox='0 0 16 16'%3E%3Cpath d='M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.099zm-5.242 1.656a5.5 5.5 0 1 1 0-11 5.5 5.5 0 0 1 0 11z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:10px center;}
+.search-input:focus{border-color:var(--accent)}
+.filter-select{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:7px 12px;color:var(--txt);outline:none;cursor:pointer;}
+
+/* BADGES */
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:0.68rem;font-weight:700;letter-spacing:0.03em;}
+.badge-healthy{background:var(--accent-dim);color:var(--accent)}.badge-watch{background:var(--amber-dim);color:var(--amber)}.badge-sick{background:var(--rose-dim);color:var(--rose)}.badge-dry{background:var(--blue-dim);color:var(--blue)}.badge-low{background:var(--rose-dim);color:var(--rose)}.badge-ok{background:var(--accent-dim);color:var(--accent)}.badge-feed{background:var(--amber-dim);color:var(--amber)}.badge-vet{background:var(--rose-dim);color:var(--rose)}.badge-labour{background:var(--blue-dim);color:var(--blue)}.badge-expired{background:var(--rose-dim);color:var(--rose)}.badge-expiring{background:var(--amber-dim);color:var(--amber)}.badge-fresh{background:var(--accent-dim);color:var(--accent)}.badge-customer{background:var(--blue-dim);color:var(--blue)}.badge-admin{background:rgba(167,139,250,0.15);color:#a78bfa}
+
+/* BUTTONS */
+.btn{padding:8px 18px;border-radius:var(--radius-sm);border:none;cursor:pointer;font-weight:600;font-size:0.82rem;transition:all 0.2s var(--ease);display:inline-flex;align-items:center;gap:6px;white-space:nowrap;}
+.btn-primary{background:var(--accent);color:#0d1117}.btn-primary:hover{background:#16a34a;box-shadow:var(--accent-glow)}
+.btn-secondary{background:var(--bg3);color:var(--txt2);border:1px solid var(--border)}.btn-secondary:hover{background:var(--bg2);color:var(--txt);border-color:var(--border2)}
+.btn-danger{background:var(--rose-dim);color:var(--rose);border:1px solid rgba(244,63,94,0.2)}.btn-danger:hover{background:var(--rose);color:#fff}
+.btn-ghost{background:none;border:1px solid var(--border);color:var(--txt2)}.btn-ghost:hover{background:rgba(255,255,255,0.05);color:var(--txt)}
+.btn-ai{background:linear-gradient(135deg,#3b82f6,#8b5cf6);color:#fff;box-shadow:0 4px 20px rgba(59,130,246,0.3);padding:10px 22px;font-size:0.88rem;}
+.btn-ai:hover{box-shadow:0 4px 28px rgba(59,130,246,0.5);transform:translateY(-1px)}
+.btn-export{background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;border:none;}
+.btn-export:hover{box-shadow:0 4px 16px rgba(34,197,94,0.4);transform:translateY(-1px)}
+.btn-sm{padding:5px 12px;font-size:0.75rem}
+.btn-icon{background:none;border:none;cursor:pointer;padding:5px 7px;font-size:1rem;border-radius:6px;transition:all 0.15s;color:var(--txt2);}
+.btn-icon:hover{background:rgba(255,255,255,0.08);color:var(--txt)}
+.icon-btn-row{display:flex;gap:4px}
+
+/* FORMS */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-group.full{grid-column:span 2}
+.form-group label{font-size:0.72rem;font-weight:700;color:var(--txt3);text-transform:uppercase;letter-spacing:0.07em}
+.form-group input,.form-group select,.form-group textarea{padding:9px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:var(--bg3);color:var(--txt);outline:none;transition:border-color 0.2s,box-shadow 0.2s;}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(34,197,94,0.1)}
+.form-group select option{background:var(--bg2)}
+
+/* MODALS */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:200;align-items:center;justify-content:center;backdrop-filter:blur(4px);}
+.modal-overlay.open{display:flex;animation:fadeIn 0.2s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{background:var(--bg2);border-radius:18px;width:90%;max-width:540px;border:1px solid var(--border2);box-shadow:var(--shadow-lg);animation:modalPop 0.28s cubic-bezier(0.175,0.885,0.32,1.275);max-height:90vh;display:flex;flex-direction:column;}
+.modal.wide{max-width:720px}
+@keyframes modalPop{from{transform:scale(0.88);opacity:0}to{transform:scale(1);opacity:1}}
+.modal-header{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;border-bottom:1px solid var(--border);flex-shrink:0;}
+.modal-header h3{font-family:'Playfair Display',serif;font-size:1.1rem;color:#fff}
+.modal-close{background:rgba(255,255,255,0.06);border:none;font-size:1rem;cursor:pointer;color:var(--txt2);border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center;transition:all 0.2s;}
+.modal-close:hover{background:rgba(255,255,255,0.12);color:var(--txt)}
+.modal-body{padding:22px;overflow-y:auto}
+.modal-footer{display:flex;justify-content:flex-end;gap:10px;padding:14px 22px;border-top:1px solid var(--border);flex-shrink:0;}
+
+/* AI PANEL */
+.ai-tabs{display:flex;gap:6px;margin-bottom:20px;flex-wrap:wrap}
+.ai-tab{padding:8px 16px;border-radius:20px;border:1.5px solid var(--border);background:var(--bg3);cursor:pointer;font-weight:600;font-size:0.8rem;transition:all 0.2s;color:var(--txt3);}
+.ai-tab:hover{border-color:var(--border2);color:var(--txt)}
+.ai-tab.active{background:linear-gradient(135deg,#3b82f6,#8b5cf6);color:#fff;border-color:transparent;box-shadow:0 4px 16px rgba(59,130,246,0.3)}
+.ai-tab-content{display:none}
+.ai-tab-content.active{display:block;animation:fadeUp 0.25s ease}
+.ai-panel{background:var(--surface);border-radius:var(--radius);padding:24px;border:1px solid var(--border);margin-bottom:16px;position:relative;overflow:hidden;}
+.ai-panel::before{content:'';position:absolute;top:-60px;right:-60px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(59,130,246,0.08),transparent 70%);pointer-events:none;}
+.ai-panel-header{font-family:'Playfair Display',serif;font-size:1.15rem;color:#fff;margin-bottom:6px;display:flex;align-items:center;gap:8px;}
+.ai-badge{font-size:0.6rem;font-family:'Outfit',sans-serif;font-weight:700;background:linear-gradient(135deg,#3b82f6,#8b5cf6);color:#fff;padding:2px 8px;border-radius:99px;letter-spacing:0.05em;text-transform:uppercase;}
+.ai-desc{font-size:0.84rem;color:var(--txt2);margin-bottom:18px;line-height:1.5}
+.ai-result{margin-top:18px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:18px;font-size:0.85rem;line-height:1.65;animation:fadeUp 0.3s ease;}
+.ai-result.success{border-color:rgba(34,197,94,0.25);background:rgba(34,197,94,0.05)}.ai-result.warning{border-color:rgba(245,158,11,0.25);background:rgba(245,158,11,0.05)}.ai-result.danger{border-color:rgba(244,63,94,0.25);background:rgba(244,63,94,0.05)}
+.ai-result h4{margin-bottom:10px;font-size:0.95rem;color:#fff}
+.ai-result ul{padding-left:18px;margin-top:6px;color:var(--txt2)}.ai-result li{margin-bottom:5px}.ai-result p{color:var(--txt2);margin-bottom:6px}.ai-result strong{color:var(--txt)}
+.ai-result table{width:100%;border-collapse:collapse;margin-top:10px}.ai-result table th{background:var(--bg2);padding:8px 12px;font-size:0.72rem;text-transform:uppercase;letter-spacing:0.05em;color:var(--txt3);border:1px solid var(--border)}.ai-result table td{padding:8px 12px;font-size:0.82rem;border:1px solid var(--border);color:var(--txt2)}.ai-result table tr:hover td{background:rgba(255,255,255,0.03)}
+.ai-thinking{display:flex;align-items:center;gap:10px;padding:14px 18px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);margin-top:16px;color:var(--txt2);font-size:0.84rem;}
+.thinking-dots{display:flex;gap:4px}
+.thinking-dots span{width:6px;height:6px;border-radius:50%;background:var(--blue);animation:dotBounce 1.2s infinite;}
+.thinking-dots span:nth-child(2){animation-delay:0.2s}.thinking-dots span:nth-child(3){animation-delay:0.4s}
+@keyframes dotBounce{0%,80%,100%{transform:scale(0.8);opacity:0.5}40%{transform:scale(1.1);opacity:1}}
+
+/* CHAT */
+.chat-container{display:flex;flex-direction:column;height:520px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;}
+.chat-messages{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.chat-msg{display:flex;gap:10px;animation:fadeUp 0.25s ease}.chat-msg.user{flex-direction:row-reverse}
+.chat-avatar{width:32px;height:32px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:1rem;}
+.chat-avatar.ai{background:linear-gradient(135deg,#3b82f6,#8b5cf6)}.chat-avatar.user{background:var(--accent-dim);border:1px solid var(--accent)}
+.chat-bubble{max-width:75%;padding:10px 14px;border-radius:12px;font-size:0.84rem;line-height:1.55;}
+.chat-msg.ai .chat-bubble{background:var(--surface2);color:var(--txt);border-radius:4px 12px 12px 12px}
+.chat-msg.user .chat-bubble{background:linear-gradient(135deg,#3b82f6,#8b5cf6);color:#fff;border-radius:12px 4px 12px 12px}
+.chat-input-row{display:flex;gap:10px;padding:12px 14px;border-top:1px solid var(--border);background:var(--bg2);}
+.chat-input{flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:9px 16px;color:var(--txt);outline:none;transition:border-color 0.2s;}
+.chat-input:focus{border-color:var(--accent)}
+.chat-send-btn{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#8b5cf6);border:none;cursor:pointer;color:#fff;font-size:1rem;display:flex;align-items:center;justify-content:center;transition:all 0.2s;flex-shrink:0;}
+.chat-send-btn:hover{box-shadow:0 4px 16px rgba(59,130,246,0.4)}
+.chat-send-btn:disabled{opacity:0.5;cursor:not-allowed;transform:none}
+
+/* DASHBOARD EXTRAS */
+.quick-actions{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;}
+.quick-btn{display:flex;align-items:center;gap:8px;padding:10px 16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;transition:all 0.2s;font-size:0.82rem;color:var(--txt2);font-weight:500;}
+.quick-btn:hover{border-color:var(--border2);background:var(--surface2);color:var(--txt)}
+.quick-btn .qicon{font-size:1.1rem}
+.activity-feed{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);overflow:hidden;}
+.activity-item{display:flex;align-items:flex-start;gap:12px;padding:12px 18px;border-bottom:1px solid var(--border);transition:background 0.15s;}
+.activity-item:last-child{border-bottom:none}
+.activity-item:hover{background:rgba(255,255,255,0.02)}
+.activity-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:5px;}
+.activity-text{flex:1;font-size:0.82rem;color:var(--txt2);line-height:1.4}.activity-text strong{color:var(--txt)}
+.activity-time{font-size:0.7rem;color:var(--txt3)}
+
+/* PROGRESS */
+.progress-bar{height:6px;background:var(--bg3);border-radius:99px;overflow:hidden;}
+.progress-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),#16a34a);transition:width 0.8s var(--ease);}
+.progress-fill.amber{background:linear-gradient(90deg,var(--amber),#d97706)}.progress-fill.rose{background:linear-gradient(90deg,var(--rose),#e11d48)}
+
+/* TIMELINE */
+.timeline{padding:4px 0}
+.timeline-item{display:flex;gap:14px;padding:10px 0;border-left:2px solid var(--border);padding-left:18px;margin-left:10px;position:relative;}
+.timeline-item::before{content:'';position:absolute;left:-5px;top:14px;width:8px;height:8px;border-radius:50%;background:var(--accent);border:2px solid var(--bg2);}
+.timeline-date{font-size:0.72rem;color:var(--txt3);min-width:80px;padding-top:1px}
+.timeline-content{flex:1;font-size:0.84rem;color:var(--txt2)}.timeline-content strong{color:var(--txt)}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--surface2);border:1px solid var(--border2);color:var(--txt);padding:12px 18px;border-radius:10px;font-size:0.84rem;font-weight:500;z-index:999;opacity:0;transform:translateY(12px);transition:all 0.3s var(--ease);pointer-events:none;max-width:300px;box-shadow:var(--shadow);}
+.toast.show{opacity:1;transform:translateY(0)}.toast.success{border-left:3px solid var(--accent)}.toast.error{border-left:3px solid var(--rose)}.toast.info{border-left:3px solid var(--blue)}
+.divider{height:1px;background:var(--border);margin:20px 0}
+.table-scroll{overflow-x:auto}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.empty-state{text-align:center;padding:48px 24px;color:var(--txt3);}
+.empty-state .empty-icon{font-size:3rem;margin-bottom:12px}.empty-state p{font-size:0.84rem}
+
+/* DAIRY PRODUCTS */
+.products-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px;margin-bottom:20px}
+.product-card{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);overflow:hidden;transition:all 0.3s var(--ease);cursor:default;}
+.product-card:hover{transform:translateY(-4px);box-shadow:0 8px 32px rgba(0,0,0,0.4);border-color:var(--border2)}
+.product-img{width:100%;height:180px;display:flex;align-items:center;justify-content:center;font-size:5rem;position:relative;overflow:hidden;}
+.product-info{padding:16px}
+.product-name{font-family:'Playfair Display',serif;font-size:1.1rem;color:#fff;margin-bottom:4px}
+.product-category{font-size:0.7rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--txt3);margin-bottom:10px}
+.product-desc{font-size:0.82rem;color:var(--txt2);line-height:1.5;margin-bottom:12px}
+.product-meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.product-meta-item{background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:4px 10px;font-size:0.72rem;color:var(--txt2);}
+.product-meta-item span{color:var(--txt);font-weight:600}
+.product-price{font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--accent);margin-bottom:4px}
+.product-unit{font-size:0.72rem;color:var(--txt3)}
+.product-stock-bar{margin-top:10px}
+.product-stock-label{display:flex;justify-content:space-between;font-size:0.72rem;color:var(--txt3);margin-bottom:4px}
+
+/* EXPIRY */
+.expiry-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+.expiry-stat{background:var(--surface);border-radius:var(--radius-sm);padding:16px;border:1px solid var(--border);text-align:center;}
+.expiry-stat .es-val{font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:700;margin-bottom:4px}
+.expiry-stat .es-label{font-size:0.72rem;text-transform:uppercase;letter-spacing:0.07em;color:var(--txt3)}
+.expiry-stat.red .es-val{color:var(--rose)}.expiry-stat.amber .es-val{color:var(--amber)}.expiry-stat.green .es-val{color:var(--accent)}
+.days-chip{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:99px;font-size:0.7rem;font-weight:700;}
+.days-chip.expired{background:var(--rose-dim);color:var(--rose)}.days-chip.expiring{background:var(--amber-dim);color:var(--amber)}.days-chip.fresh{background:var(--accent-dim);color:var(--accent)}
+
+/* EXPORT PANEL */
+.export-panel{background:linear-gradient(135deg,rgba(34,197,94,0.08),rgba(59,130,246,0.08));border:1px solid rgba(34,197,94,0.2);border-radius:var(--radius);padding:20px;margin-bottom:20px;}
+.export-panel h3{font-family:'Playfair Display',serif;font-size:1rem;color:#fff;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.export-btns{display:flex;gap:10px;flex-wrap:wrap}
+
+/* REPORT EXPORT PANEL */
+.report-export-panel{background:linear-gradient(135deg,rgba(59,130,246,0.1),rgba(139,92,246,0.1));border:1px solid rgba(59,130,246,0.3);border-radius:var(--radius);padding:20px;margin-top:16px;}
+.report-export-panel h4{color:#fff;font-family:'Playfair Display',serif;margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+
+/* PRODUCT BG */
+.prod-bg-milk{background:linear-gradient(135deg,rgba(59,130,246,0.2),rgba(34,197,94,0.1))}
+.prod-bg-cheese{background:linear-gradient(135deg,rgba(245,158,11,0.2),rgba(251,146,60,0.1))}
+.prod-bg-butter{background:linear-gradient(135deg,rgba(245,158,11,0.25),rgba(254,240,138,0.1))}
+.prod-bg-yogurt{background:linear-gradient(135deg,rgba(167,139,250,0.2),rgba(59,130,246,0.1))}
+.prod-bg-ghee{background:linear-gradient(135deg,rgba(251,146,60,0.2),rgba(245,158,11,0.1))}
+.prod-bg-cream{background:linear-gradient(135deg,rgba(255,255,255,0.08),rgba(167,139,250,0.1))}
+.prod-bg-paneer{background:linear-gradient(135deg,rgba(34,197,94,0.15),rgba(59,130,246,0.1))}
+.prod-bg-khoa{background:linear-gradient(135deg,rgba(244,63,94,0.15),rgba(245,158,11,0.1))}
+
+/* CUSTOMER VIEW */
+.customer-view .admin-only{display:none !important;}
+
+@media(max-width:768px){
+  .sidebar{transform:translateX(-100%)}.sidebar.open{transform:translateX(0)}
+  .main-content{margin-left:0}
+  .form-grid{grid-template-columns:1fr}.form-group.full{grid-column:span 1}
+  .charts-row{grid-template-columns:1fr}.kpi-value{font-size:1.7rem}
+  .two-col{grid-template-columns:1fr}.expiry-summary{grid-template-columns:1fr}
+  .products-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- AUTH SCREEN -->
+<div class="auth-screen" id="authScreen">
+  <div class="auth-container">
+    <div class="auth-left">
+      <div class="auth-brand">
+        <div class="auth-brand-logo">🐄</div>
+        <div>
+          <div class="auth-brand-name">DairyAI Pro</div>
+          <div class="auth-brand-sub">Smart Farm System</div>
+        </div>
+      </div>
+      <div class="auth-hero">
+        <h1>Welcome to the future of dairy farming</h1>
+        <p>AI-powered insights, real-time milk tracking, animal health monitoring, and complete farm financial management — all in one place.</p>
+        <div class="auth-features">
+          <div class="auth-feature"><div class="auth-feature-icon">🤖</div><span>AI-powered farm advisor & health predictor</span></div>
+          <div class="auth-feature"><div class="auth-feature-icon">🥛</div><span>Real-time milk yield & quality tracking</span></div>
+          <div class="auth-feature"><div class="auth-feature-icon">💰</div><span>Complete financial reporting with Excel export</span></div>
+          <div class="auth-feature"><div class="auth-feature-icon">⏰</div><span>Smart expiry tracking & inventory alerts</span></div>
+        </div>
+      </div>
+      <div style="font-size:0.72rem;color:var(--txt3);position:relative;z-index:1">© 2025 DairyAI Pro. Built for Indian dairy farmers.</div>
+    </div>
+    <div class="auth-right">
+      <div class="role-tabs">
+        <button class="role-tab active" id="roleCustomer" onclick="switchRole('customer')">👨‍🌾 Customer</button>
+        <button class="role-tab admin" id="roleAdmin" onclick="switchRole('admin')">🛡️ Admin</button>
+      </div>
+      <div id="loginForm">
+        <div class="auth-form-header">
+          <h2 id="loginTitle">Customer Login</h2>
+          <p>Welcome back! Please sign in to continue.</p>
+        </div>
+        <div class="auth-error" id="loginError"></div>
+        <div class="auth-success" id="loginSuccess"></div>
+        <form class="auth-form" onsubmit="event.preventDefault();handleLogin();">
+          <div class="auth-field">
+            <label>Email Address</label>
+            <input type="email" id="loginEmail" placeholder="you@example.com" required/>
+          </div>
+          <div class="auth-field">
+            <label>Password</label>
+            <input type="password" id="loginPassword" placeholder="••••••••" required/>
+          </div>
+          <button type="submit" class="auth-btn" id="loginBtn">Sign In →</button>
+        </form>
+        <div class="auth-divider">OR</div>
+        <div class="demo-cred" id="demoCred">
+          <strong>🔑 Demo Credentials:</strong><br>
+          <span id="demoText">Customer: <strong>customer@demo.com</strong> / <strong>demo123</strong></span>
+        </div>
+        <div class="auth-switch">Don't have an account? <a onclick="showSignup()">Sign up here</a></div>
+      </div>
+      <div id="signupForm" style="display:none">
+        <div class="auth-form-header">
+          <h2 id="signupTitle">Create Customer Account</h2>
+          <p>Join DairyAI Pro in just a few seconds.</p>
+        </div>
+        <div class="auth-error" id="signupError"></div>
+        <div class="auth-success" id="signupSuccess"></div>
+        <form class="auth-form" onsubmit="event.preventDefault();handleSignup();">
+          <div class="auth-row">
+            <div class="auth-field"><label>First Name</label><input type="text" id="signupFirstName" placeholder="Ravi" required/></div>
+            <div class="auth-field"><label>Last Name</label><input type="text" id="signupLastName" placeholder="Kumar" required/></div>
+          </div>
+          <div class="auth-field"><label>Email Address</label><input type="email" id="signupEmail" placeholder="you@example.com" required/></div>
+          <div class="auth-field"><label>Phone Number</label><input type="tel" id="signupPhone" placeholder="+91 98765 43210"/></div>
+          <div class="auth-field" id="adminCodeField" style="display:none">
+            <label>Admin Access Code</label>
+            <input type="password" id="signupAdminCode" placeholder="Enter admin secret code"/>
+            <div style="font-size:0.7rem;color:var(--txt3);margin-top:2px">💡 Use code: <strong>ADMIN2025</strong> for demo</div>
+          </div>
+          <div class="auth-row">
+            <div class="auth-field"><label>Password</label><input type="password" id="signupPassword" placeholder="Min 6 chars" required/></div>
+            <div class="auth-field"><label>Confirm Password</label><input type="password" id="signupConfirm" placeholder="Repeat password" required/></div>
+          </div>
+          <button type="submit" class="auth-btn" id="signupBtn">Create Account →</button>
+        </form>
+        <div class="auth-switch">Already have an account? <a onclick="showLogin()">Sign in instead</a></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+<nav class="sidebar" id="sidebar" style="display:none">
+  <div class="brand">
+    <div class="brand-logo">🐄</div>
+    <div><div class="brand-name">DairyAI Pro</div><div class="brand-sub">Smart Farm System</div></div>
+  </div>
+  <div class="nav-section-label">Main</div>
+  <ul class="nav-links">
+    <li><a href="#" class="nav-item active" data-page="dashboard"><span class="nav-icon">📊</span>Dashboard</a></li>
+    <li class="admin-only"><a href="#" class="nav-item" data-page="animals"><span class="nav-icon">🐄</span>Animals<span class="nav-badge" id="sickBadge" style="display:none">!</span></a></li>
+    <li class="admin-only"><a href="#" class="nav-item" data-page="milk"><span class="nav-icon">🥛</span>Milk Tracking</a></li>
+    <li class="admin-only"><a href="#" class="nav-item" data-page="feed"><span class="nav-icon">🌾</span>Feed & Nutrition</a></li>
+  </ul>
+  <div class="nav-section-label">Products & Stock</div>
+  <ul class="nav-links">
+    <li><a href="#" class="nav-item" data-page="dairy-products"><span class="nav-icon">🧀</span>Dairy Products</a></li>
+    <li class="admin-only"><a href="#" class="nav-item" data-page="expiry"><span class="nav-icon">⏰</span>Expiry Tracker<span class="nav-badge" id="expiryBadge" style="display:none">!</span></a></li>
+    <li class="admin-only"><a href="#" class="nav-item" data-page="inventory"><span class="nav-icon">📦</span>Inventory</a></li>
+  </ul>
+  <div class="nav-section-label admin-only">Finance</div>
+  <ul class="nav-links">
+    <li class="admin-only"><a href="#" class="nav-item" data-page="finance"><span class="nav-icon">💰</span>Expenses & Profit</a></li>
+  </ul>
+  <div class="nav-section-label admin-only">User Management</div>
+  <ul class="nav-links">
+    <li class="admin-only"><a href="#" class="nav-item" data-page="users"><span class="nav-icon">👥</span>Users</a></li>
+  </ul>
+  <div class="nav-section-label">Intelligence</div>
+  <ul class="nav-links">
+    <li><a href="#" class="nav-item" data-page="ai"><span class="nav-icon">🤖</span>AI Assistant</a></li>
+    <li class="admin-only"><a href="#" class="nav-item" data-page="reports"><span class="nav-icon">📋</span>Reports</a></li>
+  </ul>
+  <div class="sidebar-footer">
+    <div class="farm-status">
+      <div class="status-dot"></div>
+      <span class="status-label">Farm Status</span>
+      <span class="status-val">Online</span>
+    </div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main class="main-content" id="mainContent" style="display:none">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="menu-btn" id="toggleSidebar">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <h1 class="page-title" id="pageTitle">Dashboard</h1>
+    </div>
+    <div class="topbar-right">
+      <div class="chip"><span>🌤️</span><span id="weatherTemp">Loading...</span></div>
+      <div class="chip chip-green admin-only"><span>🐄</span><span id="topbarAnimals">— Animals</span></div>
+      <div class="notif-btn admin-only" onclick="navigateTo('inventory')">🔔<div class="notif-dot" id="notifDot" style="display:none"></div></div>
+      <div class="user-menu">
+        <div class="user-chip" onclick="toggleUserDropdown()">
+          <div class="user-avatar" id="userAvatar">U</div>
+          <span id="userChipName">User</span>
+          <span style="font-size:0.65rem;color:var(--txt3)">▼</span>
+        </div>
+        <div class="user-dropdown" id="userDropdown">
+          <div class="user-dropdown-header">
+            <div class="user-dropdown-name" id="userDropdownName">User</div>
+            <div class="user-dropdown-email" id="userDropdownEmail">email@example.com</div>
+            <span class="user-dropdown-role" id="userDropdownRole">Customer</span>
+          </div>
+          <div class="user-dropdown-item" onclick="openProfile()"><span>👤</span><span>My Profile</span></div>
+          <div class="user-dropdown-item" onclick="alert('Settings coming soon!')"><span>⚙️</span><span>Settings</span></div>
+          <div class="user-dropdown-item danger" onclick="handleLogout()"><span>🚪</span><span>Sign Out</span></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="alert-bar" id="alertBar" style="display:none">
+    <span>⚠️</span><span id="alertText"></span>
+    <button class="alert-bar-close" onclick="document.getElementById('alertBar').style.display='none'">✕</button>
+  </div>
+
+  <!-- DASHBOARD -->
+  <section class="page active" id="page-dashboard">
+    <div class="cards-grid">
+      <div class="kpi-card green admin-only">
+        <div class="kpi-top"><div class="kpi-icon-wrap">🐄</div><div class="kpi-trend up">↑ Active</div></div>
+        <div class="kpi-value" id="kpiAnimals">0</div>
+        <div class="kpi-label">Total Animals</div>
+        <div class="kpi-sub" id="kpiHealthy">0 Healthy</div>
+      </div>
+      <div class="kpi-card blue admin-only">
+        <div class="kpi-top"><div class="kpi-icon-wrap">🥛</div><div class="kpi-trend up">Today</div></div>
+        <div class="kpi-value" id="kpiMilk">0</div>
+        <div class="kpi-label">Today's Milk (L)</div>
+        <div class="kpi-sub" id="kpiMilkDate">—</div>
+      </div>
+      <div class="kpi-card amber admin-only">
+        <div class="kpi-top"><div class="kpi-icon-wrap">💰</div><div class="kpi-trend flat" id="profitTrend">Net</div></div>
+        <div class="kpi-value" id="kpiProfit">0</div>
+        <div class="kpi-label">Net Profit (₹)</div>
+        <div class="kpi-sub" id="kpiCostLitre">Cost/L: ₹—</div>
+      </div>
+      <div class="kpi-card rose admin-only">
+        <div class="kpi-top"><div class="kpi-icon-wrap">📦</div><div class="kpi-trend down" id="stockTrend" style="display:none">⚠ Low</div></div>
+        <div class="kpi-value" id="kpiAlerts">0</div>
+        <div class="kpi-label">Low Stock Alerts</div>
+        <div class="kpi-sub" id="kpiAlertItems">All stocked OK</div>
+      </div>
+      <div class="kpi-card purple">
+        <div class="kpi-top"><div class="kpi-icon-wrap">🧀</div><div class="kpi-trend up">Catalogue</div></div>
+        <div class="kpi-value" id="kpiProducts">0</div>
+        <div class="kpi-label">Dairy Products</div>
+        <div class="kpi-sub">Available for purchase</div>
+      </div>
+    </div>
+    <div class="quick-actions">
+      <div class="quick-btn admin-only" onclick="openModal('addMilkModal')"><span class="qicon">🥛</span>Log Milk</div>
+      <div class="quick-btn admin-only" onclick="openModal('addAnimalModal')"><span class="qicon">🐄</span>Add Animal</div>
+      <div class="quick-btn admin-only" onclick="openModal('addExpModal')"><span class="qicon">💸</span>Add Expense</div>
+      <div class="quick-btn" onclick="navigateTo('ai')"><span class="qicon">🤖</span>AI Advisor</div>
+      <div class="quick-btn admin-only" onclick="navigateTo('expiry')"><span class="qicon">⏰</span>Expiry Check</div>
+      <div class="quick-btn" onclick="navigateTo('dairy-products')"><span class="qicon">🧀</span>Browse Products</div>
+    </div>
+    <div class="charts-row admin-only">
+      <div class="chart-card">
+        <div class="chart-header"><div class="chart-title">📈 Milk Production — Last 7 Days</div><div class="chart-badge" id="milkAvgBadge">Avg — L</div></div>
+        <canvas id="milkLineChart" height="130"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-header"><div class="chart-title">🍩 Income vs Expense</div></div>
+        <canvas id="profitPieChart" height="180"></canvas>
+      </div>
+    </div>
+    <div class="admin-only" style="display:grid;grid-template-columns:2fr 1fr;gap:16px">
+      <div class="chart-card">
+        <div class="chart-header"><div class="chart-title">🐄 Per-Animal Milk (Latest Day)</div></div>
+        <canvas id="animalBarChart" height="110"></canvas>
+      </div>
+      <div class="activity-feed">
+        <div class="table-header-row"><span class="table-label">Recent Activity</span></div>
+        <div id="activityFeed"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ANIMALS -->
+  <section class="page" id="page-animals">
+    <div class="page-header">
+      <div class="page-header-info"><h2>Animal Management</h2><p>Track health, productivity & lifecycle</p></div>
+      <div class="page-actions">
+        <button class="btn btn-secondary btn-sm" onclick="loadAnimals()">🔄 Refresh</button>
+        <button class="btn btn-primary" onclick="openModal('addAnimalModal')">+ Add Animal</button>
+      </div>
+    </div>
+    <div class="table-card">
+      <div class="search-filter-bar">
+        <input class="search-input" id="animalSearch" placeholder="Search animals..." oninput="filterAnimals()"/>
+        <select class="filter-select" id="animalStatusFilter" onchange="filterAnimals()">
+          <option value="">All Status</option><option>Healthy</option><option>Watch</option><option>Sick</option><option>Dry</option>
+        </select>
+        <select class="filter-select" id="animalBreedFilter" onchange="filterAnimals()">
+          <option value="">All Breeds</option>
+          <option>Holstein Friesian</option><option>Jersey</option><option>Gir</option><option>Sahiwal</option><option>Murrah Buffalo</option><option>Crossbreed</option>
+        </select>
+      </div>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead><tr><th>ID</th><th>Name</th><th>Breed</th><th>Age</th><th>Weight</th><th>Lactation</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="animalsBody"><tr><td colspan="8" class="loading">Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="modal-overlay" id="addAnimalModal">
+      <div class="modal">
+        <div class="modal-header"><h3>Add New Animal</h3><button class="modal-close" onclick="closeModal('addAnimalModal')">✕</button></div>
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group"><label>Animal ID *</label><input type="text" id="aId" placeholder="e.g. COW006"/></div>
+            <div class="form-group"><label>Name</label><input type="text" id="aName" placeholder="e.g. Meena"/></div>
+            <div class="form-group"><label>Breed *</label><select id="aBreed"><option>Holstein Friesian</option><option>Jersey</option><option>Gir</option><option>Sahiwal</option><option>Murrah Buffalo</option><option>Crossbreed</option></select></div>
+            <div class="form-group"><label>Age (years)</label><input type="number" id="aAge" min="1" max="20" value="3"/></div>
+            <div class="form-group"><label>Weight (kg)</label><input type="number" id="aWeight" min="100" max="1000" value="400"/></div>
+            <div class="form-group"><label>Lactation Cycle</label><input type="number" id="aLactation" min="1" max="10" value="1"/></div>
+            <div class="form-group full"><label>Status</label><select id="aStatus"><option>Healthy</option><option>Watch</option><option>Sick</option><option>Dry</option></select></div>
+            <div class="form-group full"><label>Notes</label><textarea id="aNotes" rows="2" placeholder="Optional notes..."></textarea></div>
+          </div>
+        </div>
+        <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('addAnimalModal')">Cancel</button><button class="btn btn-primary" onclick="addAnimal()">Save Animal</button></div>
+      </div>
+    </div>
+    <div class="modal-overlay" id="healthModal">
+      <div class="modal">
+        <div class="modal-header"><h3>Health History — <span id="healthModalTitle"></span></h3><button class="modal-close" onclick="closeModal('healthModal')">✕</button></div>
+        <div class="modal-body" id="healthModalBody"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MILK -->
+  <section class="page" id="page-milk">
+    <div class="page-header">
+      <div class="page-header-info"><h2>Milk Tracking</h2><p>Monitor morning & evening yields</p></div>
+      <div class="page-actions"><button class="btn btn-primary" onclick="openModal('addMilkModal')">+ Add Record</button></div>
+    </div>
+    <div class="table-card">
+      <div class="search-filter-bar"><input class="search-input" id="milkSearch" placeholder="Search by animal..." oninput="filterMilk()"/></div>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead><tr><th>Date</th><th>Animal ID</th><th>Morning (L)</th><th>Evening (L)</th><th>Total (L)</th></tr></thead>
+          <tbody id="milkBody"><tr><td colspan="5" class="loading">Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="modal-overlay" id="addMilkModal">
+      <div class="modal">
+        <div class="modal-header"><h3>Add Milk Record</h3><button class="modal-close" onclick="closeModal('addMilkModal')">✕</button></div>
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group"><label>Date *</label><input type="date" id="mDate"/></div>
+            <div class="form-group"><label>Animal ID *</label><select id="mAnimal"></select></div>
+            <div class="form-group"><label>Morning (L)</label><input type="number" id="mMorning" min="0" step="0.5" value="0"/></div>
+            <div class="form-group"><label>Evening (L)</label><input type="number" id="mEvening" min="0" step="0.5" value="0"/></div>
+          </div>
+          <div style="margin-top:12px;padding:10px 14px;background:var(--bg3);border-radius:var(--radius-sm);font-size:0.82rem;color:var(--txt2)">
+            🥛 Total: <strong id="milkTotalPreview" style="color:var(--accent)">0 L</strong>
+          </div>
+        </div>
+        <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('addMilkModal')">Cancel</button><button class="btn btn-primary" onclick="addMilkRecord()">Save Record</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEED -->
+  <section class="page" id="page-feed">
+    <div class="page-header">
+      <div class="page-header-info"><h2>Feed & Nutrition</h2><p>AI-powered feeding recommendations</p></div>
+      <div class="page-actions"><button class="btn btn-primary" onclick="openModal('addFeedModal')">+ Log Feed</button></div>
+    </div>
+    <div class="ai-panel">
+      <div class="ai-panel-header">🌾 AI Feed Recommender <span class="ai-badge">AI</span></div>
+      <div class="ai-desc">Get a personalized daily feed plan based on breed, weight & milk output.</div>
+      <div class="form-grid">
+        <div class="form-group"><label>Breed</label><select id="frBreed"><option>Holstein Friesian</option><option>Jersey</option><option>Gir</option><option>Sahiwal</option><option>Murrah Buffalo</option></select></div>
+        <div class="form-group"><label>Weight (kg)</label><input type="number" id="frWeight" value="420" min="100" max="1000"/></div>
+        <div class="form-group"><label>Daily Milk (L)</label><input type="number" id="frMilk" value="12" min="0" max="50"/></div>
+        <div class="form-group"><label>Lactation Cycle</label><input type="number" id="frLactation" value="2" min="1" max="10"/></div>
+      </div>
+      <button class="btn btn-ai" onclick="getFeedRecommendation()" style="margin-top:14px">🤖 Get AI Recommendation</button>
+      <div id="feedResult" class="ai-result" style="display:none"></div>
+    </div>
+    <div class="table-card">
+      <div class="table-header-row"><span class="table-label">Feed Records</span></div>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead><tr><th>Date</th><th>Animal</th><th>Feed Type</th><th>Qty (kg)</th><th>Cost/kg (₹)</th><th>Total (₹)</th></tr></thead>
+          <tbody id="feedBody"><tr><td colspan="6" class="loading">Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="modal-overlay" id="addFeedModal">
+      <div class="modal">
+        <div class="modal-header"><h3>Log Feed Record</h3><button class="modal-close" onclick="closeModal('addFeedModal')">✕</button></div>
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group"><label>Date</label><input type="date" id="fdDate"/></div>
+            <div class="form-group"><label>Animal</label><select id="fdAnimal"></select></div>
+            <div class="form-group"><label>Feed Type</label><select id="fdType"><option>Green Fodder</option><option>Concentrate</option><option>Dry Fodder / Hay</option><option>Mineral Mixture</option><option>Silage</option></select></div>
+            <div class="form-group"><label>Quantity (kg)</label><input type="number" id="fdQty" min="0" step="0.5" value="5"/></div>
+            <div class="form-group"><label>Cost per kg (₹)</label><input type="number" id="fdCost" min="0" step="0.5" value="2.5"/></div>
+          </div>
+        </div>
+        <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('addFeedModal')">Cancel</button><button class="btn btn-primary" onclick="addFeedRecord()">Save</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DAIRY PRODUCTS -->
+  <section class="page" id="page-dairy-products">
+    <div class="page-header">
+      <div class="page-header-info"><h2>Dairy Products</h2><p>Product catalogue with pricing & stock information</p></div>
+      <div class="page-actions">
+        <button class="btn btn-secondary btn-sm admin-only" onclick="openModal('addProductModal')">+ Add Product</button>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap">
+      <button class="btn btn-sm" id="pcat-all" onclick="filterProducts('all')" style="background:var(--accent);color:#0d1117">All</button>
+      <button class="btn btn-ghost btn-sm" id="pcat-liquid" onclick="filterProducts('liquid')">🥛 Liquid</button>
+      <button class="btn btn-ghost btn-sm" id="pcat-solid" onclick="filterProducts('solid')">🧀 Solid</button>
+      <button class="btn btn-ghost btn-sm" id="pcat-fat" onclick="filterProducts('fat')">🧈 Fat/Oil</button>
+      <button class="btn btn-ghost btn-sm" id="pcat-fermented" onclick="filterProducts('fermented')">🥣 Fermented</button>
+      <button class="btn btn-ghost btn-sm" id="pcat-processed" onclick="filterProducts('processed')">🍬 Processed</button>
+    </div>
+    <div class="products-grid" id="productsGrid"></div>
+    <div class="modal-overlay" id="addProductModal">
+      <div class="modal wide">
+        <div class="modal-header"><h3>Add Dairy Product</h3><button class="modal-close" onclick="closeModal('addProductModal')">✕</button></div>
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group"><label>Product Name *</label><input type="text" id="pName" placeholder="e.g. Fresh Cow Milk"/></div>
+            <div class="form-group"><label>Category</label>
+              <select id="pCategory"><option value="liquid">Liquid</option><option value="solid">Solid</option><option value="fat">Fat/Oil</option><option value="fermented">Fermented</option><option value="processed">Processed</option></select>
+            </div>
+            <div class="form-group full"><label>Description</label><textarea id="pDesc" rows="2" placeholder="Product description..."></textarea></div>
+            <div class="form-group"><label>Price per Unit (₹)</label><input type="number" id="pPrice" min="0" value="50"/></div>
+            <div class="form-group"><label>Unit</label><select id="pUnit"><option>litre</option><option>kg</option><option>500ml</option><option>250g</option><option>100g</option></select></div>
+            <div class="form-group"><label>Stock Quantity</label><input type="number" id="pStock" min="0" value="0"/></div>
+            <div class="form-group"><label>Min Stock</label><input type="number" id="pMinStock" min="0" value="10"/></div>
+            <div class="form-group"><label>Fat Content (%)</label><input type="number" id="pFat" min="0" max="100" step="0.1" value="3.5"/></div>
+            <div class="form-group"><label>Protein (%)</label><input type="number" id="pProtein" min="0" max="100" step="0.1" value="3.2"/></div>
+            <div class="form-group full"><label>Shelf Life (days)</label><input type="number" id="pShelfLife" min="1" value="7"/></div>
+          </div>
+        </div>
+        <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('addProductModal')">Cancel</button><button class="btn btn-primary" onclick="addProduct()">Save Product</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXPIRY -->
+  <section class="page" id="page-expiry">
+    <div class="page-header">
+      <div class="page-header-info"><h2>Expiry Tracker</h2><p>Monitor product & medicine expiry dates</p></div>
+      <div class="page-actions"><button class="btn btn-primary" onclick="openModal('addExpiryModal')">+ Add Item</button></div>
+    </div>
+    <div class="expiry-summary" id="expirySummary"></div>
+    <div class="table-card">
+      <div class="search-filter-bar">
+        <input class="search-input" id="expirySearch" placeholder="Search items..." oninput="filterExpiry()"/>
+        <select class="filter-select" id="expiryStatusFilter" onchange="filterExpiry()">
+          <option value="">All Status</option>
+          <option value="expired">Expired</option>
+          <option value="expiring">Expiring Soon (≤7 days)</option>
+          <option value="fresh">Fresh</option>
+        </select>
+        <select class="filter-select" id="expiryTypeFilter" onchange="filterExpiry()">
+          <option value="">All Types</option>
+          <option value="Product">Dairy Product</option>
+          <option value="Medicine">Medicine/Vaccine</option>
+          <option value="Feed">Feed Supplement</option>
+          <option value="Chemical">Chemical</option>
+        </select>
+      </div>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead><tr><th>Item Name</th><th>Type</th><th>Batch No</th><th>Manufacture Date</th><th>Expiry Date</th><th>Qty</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="expiryBody"><tr><td colspan="8" class="loading">Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="modal-overlay" id="addExpiryModal">
+      <div class="modal">
+        <div class="modal-header"><h3>Add Expiry Item</h3><button class="modal-close" onclick="closeModal('addExpiryModal')">✕</button></div>
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group"><label>Item Name *</label><input type="text" id="exItem" placeholder="e.g. FMD Vaccine"/></div>
+            <div class="form-group"><label>Type</label>
+              <select id="exType"><option>Product</option><option>Medicine</option><option>Feed</option><option>Chemical</option></select>
+            </div>
+            <div class="form-group"><label>Batch Number</label><input type="text" id="exBatch" placeholder="BATCH-001"/></div>
+            <div class="form-group"><label>Quantity</label><input type="number" id="exQty" min="0" value="1"/></div>
+            <div class="form-group"><label>Manufacture Date</label><input type="date" id="exMfg"/></div>
+            <div class="form-group"><label>Expiry Date *</label><input type="date" id="exExp"/></div>
+            <div class="form-group full"><label>Notes</label><textarea id="exNotes" rows="2" placeholder="Storage conditions, supplier..."></textarea></div>
+          </div>
+        </div>
+        <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('addExpiryModal')">Cancel</button><button class="btn btn-primary" onclick="addExpiryItem()">Save</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INVENTORY -->
+  <section class="page" id="page-inventory">
+    <div class="page-header">
+      <div class="page-header-info"><h2>Inventory</h2><p>Stock levels & low-stock alerts</p></div>
+      <div class="page-actions"><button class="btn btn-primary" onclick="openModal('addStockModal')">+ Update Stock</button></div>
+    </div>
+    <div class="table-card">
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead><tr><th>Item</th><th>Unit</th><th>Quantity</th><th>Min Level</th><th>Stock Level</th><th>Cost/Unit (₹)</th><th>Status</th></tr></thead>
+          <tbody id="inventoryBody"><tr><td colspan="7" class="loading">Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="modal-overlay" id="addStockModal">
+      <div class="modal">
+        <div class="modal-header"><h3>Update Stock</h3><button class="modal-close" onclick="closeModal('addStockModal')">✕</button></div>
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group full"><label>Item Name</label><input type="text" id="stockItem" placeholder="e.g. Green Fodder"/></div>
+            <div class="form-group"><label>Unit</label><select id="stockUnit"><option>kg</option><option>litres</option><option>doses</option><option>vials</option><option>units</option></select></div>
+            <div class="form-group"><label>Quantity</label><input type="number" id="stockQty" min="0" value="0"/></div>
+            <div class="form-group"><label>Min Threshold</label><input type="number" id="stockMin" min="0" value="10"/></div>
+            <div class="form-group"><label>Cost per Unit (₹)</label><input type="number" id="stockCost" min="0" value="0"/></div>
+          </div>
+        </div>
+        <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('addStockModal')">Cancel</button><button class="btn btn-primary" onclick="updateStock()">Save</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FINANCE -->
+  <section class="page" id="page-finance">
+    <div class="page-header">
+      <div class="page-header-info"><h2>Expenses & Profit</h2><p>Full financial overview of your farm</p></div>
+      <div class="page-actions">
+        <button class="btn btn-secondary btn-sm" onclick="openModal('addExpModal')">+ Expense</button>
+        <button class="btn btn-primary" onclick="openModal('addIncModal')">+ Income</button>
+      </div>
+    </div>
+    <div class="export-panel">
+      <h3>📥 Export Financial Data</h3>
+      <div class="export-btns">
+        <button class="btn btn-export" onclick="exportToExcel('expenses')">📊 Export Expenses (Excel)</button>
+        <button class="btn btn-export" onclick="exportToExcel('income')">📊 Export Income (Excel)</button>
+        <button class="btn btn-export" onclick="exportToExcel('profit-summary')">📊 Export P&L Summary (Excel)</button>
+        <button class="btn btn-export" onclick="exportToExcel('full-report')">📊 Full Financial Report (Excel)</button>
+      </div>
+    </div>
+    <div class="cards-grid" style="grid-template-columns:repeat(4,1fr)">
+      <div class="kpi-card blue"><div class="kpi-top"><div class="kpi-icon-wrap">📥</div></div><div class="kpi-value" id="finIncome">—</div><div class="kpi-label">Total Income</div></div>
+      <div class="kpi-card rose"><div class="kpi-top"><div class="kpi-icon-wrap">📤</div></div><div class="kpi-value" id="finExpense">—</div><div class="kpi-label">Total Expense</div></div>
+      <div class="kpi-card green"><div class="kpi-top"><div class="kpi-icon-wrap">💵</div></div><div class="kpi-value" id="finProfit">—</div><div class="kpi-label">Net Profit</div></div>
+      <div class="kpi-card amber"><div class="kpi-top"><div class="kpi-icon-wrap">💧</div></div><div class="kpi-value" id="finCostLitre">—</div><div class="kpi-label">Cost per Litre</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div class="table-card">
+        <div class="table-header-row"><span class="table-label">Expenses</span><button class="btn btn-sm btn-primary" onclick="openModal('addExpModal')">+ Add</button></div>
+        <table class="data-table"><thead><tr><th>Date</th><th>Category</th><th>Description</th><th>₹</th><th>Action</th></tr></thead>
+        <tbody id="expenseBody"></tbody></table>
+      </div>
+      <div class="table-card">
+        <div class="table-header-row"><span class="table-label">Income</span><button class="btn btn-sm btn-primary" onclick="openModal('addIncModal')">+ Add</button></div>
+        <table class="data-table"><thead><tr><th>Date</th><th>Source</th><th>Litres</th><th>₹</th><th>Action</th></tr></thead>
+        <tbody id="incomeBody"></tbody></table>
+      </div>
+    </div>
+    <div class="modal-overlay" id="addExpModal">
+      <div class="modal">
+        <div class="modal-header"><h3>Add Expense</h3><button class="modal-close" onclick="closeModal('addExpModal')">✕</button></div>
+        <div class="modal-body"><div class="form-grid">
+          <div class="form-group"><label>Date</label><input type="date" id="expDate"/></div>
+          <div class="form-group"><label>Category</label><select id="expCat"><option>Feed</option><option>Veterinary</option><option>Labour</option><option>Utilities</option><option>Equipment</option><option>Other</option></select></div>
+          <div class="form-group full"><label>Description</label><input type="text" id="expDesc" placeholder="Details..."/></div>
+          <div class="form-group"><label>Amount (₹)</label><input type="number" id="expAmt" min="0" value="0"/></div>
+        </div></div>
+        <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('addExpModal')">Cancel</button><button class="btn btn-primary" onclick="addExpense()">Save</button></div>
+      </div>
+    </div>
+    <div class="modal-overlay" id="addIncModal">
+      <div class="modal">
+        <div class="modal-header"><h3>Add Income</h3><button class="modal-close" onclick="closeModal('addIncModal')">✕</button></div>
+        <div class="modal-body"><div class="form-grid">
+          <div class="form-group"><label>Date</label><input type="date" id="incDate"/></div>
+          <div class="form-group"><label>Source</label><input type="text" id="incSource" value="Milk Sale"/></div>
+          <div class="form-group"><label>Litres Sold</label><input type="number" id="incLitres" min="0" step="0.5" value="0"/></div>
+          <div class="form-group"><label>Price/Litre (₹)</label><input type="number" id="incPrice" min="0" step="0.5" value="45"/></div>
+        </div></div>
+        <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('addIncModal')">Cancel</button><button class="btn btn-primary" onclick="addIncome()">Save</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- USERS -->
+  <section class="page" id="page-users">
+    <div class="page-header">
+      <div class="page-header-info"><h2>User Management</h2><p>Manage all customers and admin accounts</p></div>
+      <div class="page-actions"><button class="btn btn-secondary btn-sm" onclick="loadUsers()">🔄 Refresh</button></div>
+    </div>
+    <div class="cards-grid" style="grid-template-columns:repeat(3,1fr)">
+      <div class="kpi-card green"><div class="kpi-top"><div class="kpi-icon-wrap">👥</div></div><div class="kpi-value" id="userTotalCount">0</div><div class="kpi-label">Total Users</div></div>
+      <div class="kpi-card blue"><div class="kpi-top"><div class="kpi-icon-wrap">👨‍🌾</div></div><div class="kpi-value" id="userCustCount">0</div><div class="kpi-label">Customers</div></div>
+      <div class="kpi-card purple"><div class="kpi-top"><div class="kpi-icon-wrap">🛡️</div></div><div class="kpi-value" id="userAdminCount">0</div><div class="kpi-label">Administrators</div></div>
+    </div>
+    <div class="table-card">
+      <div class="search-filter-bar">
+        <input class="search-input" id="userSearch" placeholder="Search users..." oninput="filterUsers()"/>
+        <select class="filter-select" id="userRoleFilter" onchange="filterUsers()">
+          <option value="">All Roles</option><option value="customer">Customer</option><option value="admin">Admin</option>
+        </select>
+      </div>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Joined</th><th>Actions</th></tr></thead>
+          <tbody id="usersBody"><tr><td colspan="6" class="loading">Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- AI ASSISTANT -->
+  <section class="page" id="page-ai">
+    <div class="page-header">
+      <div class="page-header-info"><h2>AI Assistant</h2><p>Powered by Claude — real AI insights for your farm</p></div>
+    </div>
+    <div class="ai-tabs">
+      <button class="ai-tab active" data-tab="chat">💬 Farm Advisor Chat</button>
+      <button class="ai-tab admin-only" data-tab="health">🔬 Health Predictor</button>
+      <button class="ai-tab admin-only" data-tab="milkpredict">🥛 Milk Forecast</button>
+      <button class="ai-tab" data-tab="weather">🌤️ Weather Advice</button>
+    </div>
+
+    <!-- CHAT TAB -->
+    <div class="ai-tab-content active" id="tab-chat">
+      <div class="ai-panel" style="padding:0;overflow:hidden">
+        <div class="chat-container">
+          <div class="chat-messages" id="chatMessages">
+            <div class="chat-msg ai">
+              <div class="chat-avatar ai">🤖</div>
+              <div class="chat-bubble">
+                👋 Hello! I'm your DairyAI farm advisor, powered by Claude AI. I can help you with:<br><br>
+                • Animal health diagnosis & advice<br>• Milk yield optimization tips<br>
+                • Feed & nutrition planning<br>• Disease prevention strategies<br>
+                • Financial planning for your dairy farm<br><br>
+                Ask me anything about your farm!
+              </div>
+            </div>
+          </div>
+          <div class="chat-input-row">
+            <input class="chat-input" id="chatInput" placeholder="Ask about animal health, feed, milk yield..." onkeypress="handleChatKey(event)"/>
+            <button class="chat-send-btn" id="chatSendBtn" onclick="sendChat()">➤</button>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+        <div class="quick-btn" style="font-size:0.75rem" onclick="setChat('What are signs of mastitis in cows?')">Signs of mastitis?</div>
+        <div class="quick-btn" style="font-size:0.75rem" onclick="setChat('How to improve milk yield in hot weather?')">Improve milk yield</div>
+        <div class="quick-btn" style="font-size:0.75rem" onclick="setChat('Best vaccination schedule for dairy cattle in India?')">Vaccination schedule</div>
+        <div class="quick-btn" style="font-size:0.75rem" onclick="setChat('How much feed does a Jersey cow need daily?')">Jersey cow feed</div>
+      </div>
+    </div>
+
+    <!-- HEALTH TAB -->
+    <div class="ai-tab-content" id="tab-health">
+      <div class="ai-panel">
+        <div class="ai-panel-header">🔬 AI Health Risk Predictor <span class="ai-badge">AI</span></div>
+        <div class="ai-desc">Enter animal parameters to get an instant health risk assessment powered by Claude AI.</div>
+        <div class="form-grid">
+          <div class="form-group"><label>Animal ID</label><select id="hpAnimal"></select></div>
+          <div class="form-group"><label>Current Weight (kg)</label><input type="number" id="hpWeight" value="420"/></div>
+          <div class="form-group"><label>Age (years)</label><input type="number" id="hpAge" value="4"/></div>
+          <div class="form-group"><label>Milk Drop % (0 if none)</label><input type="number" id="hpDrop" value="0" min="0" max="100"/></div>
+          <div class="form-group"><label>Body Temp (°C)</label><input type="number" id="hpTemp" value="38.5" step="0.1"/></div>
+          <div class="form-group"><label>Recent Symptoms</label><input type="text" id="hpSymptoms" placeholder="e.g. reduced appetite, limping"/></div>
+        </div>
+        <button class="btn btn-ai" id="healthAnalyzeBtn" onclick="predictHealth()" style="margin-top:14px">🤖 Analyze Health Risk</button>
+        <div id="healthResult" style="display:none"></div>
+      </div>
+    </div>
+
+    <!-- MILK FORECAST TAB -->
+    <div class="ai-tab-content" id="tab-milkpredict">
+      <div class="ai-panel">
+        <div class="ai-panel-header">🥛 AI Milk Yield Forecast <span class="ai-badge">AI</span></div>
+        <div class="ai-desc">Select an animal to get a 7-day milk production forecast with actionable recommendations.</div>
+        <div class="form-grid">
+          <div class="form-group"><label>Animal ID</label><select id="mpAnimal"></select></div>
+          <div class="form-group"><label>Season</label><select id="mpSeason"><option>Summer</option><option>Monsoon</option><option>Winter</option><option>Spring</option></select></div>
+        </div>
+        <button class="btn btn-ai" id="milkForecastBtn" onclick="predictMilk()" style="margin-top:14px">🤖 Forecast Yield</button>
+        <div id="milkPredResult" style="display:none"></div>
+        <canvas id="milkForecastChart" style="display:none;margin-top:16px" height="130"></canvas>
+      </div>
+    </div>
+
+    <!-- WEATHER TAB -->
+    <div class="ai-tab-content" id="tab-weather">
+      <div class="ai-panel">
+        <div class="ai-panel-header">🌤️ Weather-Based Farm Advice <span class="ai-badge">AI</span></div>
+        <div class="ai-desc">Get current weather analysis and AI-powered cattle management advice for today.</div>
+        <div class="form-grid">
+          <div class="form-group"><label>Location</label><input type="text" id="weatherLocation" value="Tamil Nadu, India"/></div>
+          <div class="form-group"><label>Temperature (°C)</label><input type="number" id="weatherTempInput" value="32" step="0.5"/></div>
+          <div class="form-group"><label>Humidity (%)</label><input type="number" id="weatherHumidity" value="70" min="0" max="100"/></div>
+          <div class="form-group"><label>Condition</label><select id="weatherCondition"><option>Sunny</option><option>Cloudy</option><option>Rainy</option><option>Humid</option><option>Dry/Hot</option><option>Cold</option></select></div>
+        </div>
+        <button class="btn btn-ai" id="weatherAdviceBtn" onclick="getWeatherAdvice()" style="margin-top:14px">🌍 Get Farm Advice</button>
+        <div id="weatherResult" style="display:none"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- REPORTS -->
+  <section class="page" id="page-reports">
+    <div class="page-header">
+      <div class="page-header-info"><h2>Reports & Analytics</h2><p>Generate AI-powered farm performance reports</p></div>
+      <div class="page-actions">
+        <button class="btn btn-export" onclick="exportToExcel('full-report')">📥 Export Excel Report</button>
+        <button class="btn btn-primary" onclick="generateReport()">📋 Generate AI Report</button>
+      </div>
+    </div>
+    <div class="ai-panel">
+      <div class="ai-panel-header">📊 AI Farm Performance Report <span class="ai-badge">AI</span></div>
+      <div class="ai-desc">Get a comprehensive analysis of your farm's performance with recommendations to improve profitability and animal health.</div>
+      <div class="form-grid">
+        <div class="form-group"><label>Report Period</label><select id="reportPeriod"><option value="week">Last 7 Days</option><option value="month">Last 30 Days</option><option value="quarter">Last Quarter</option></select></div>
+        <div class="form-group"><label>Focus Area</label><select id="reportFocus"><option>Overall Performance</option><option>Milk Productivity</option><option>Financial Health</option><option>Animal Welfare</option></select></div>
+      </div>
+      <button class="btn btn-ai" id="generateReportBtn" onclick="generateReport()" style="margin-top:14px">🤖 Generate Report</button>
+      <div id="reportResult" style="display:none"></div>
+      <!-- Export panel shown after report is generated -->
+      <div id="reportExportPanel" style="display:none" class="report-export-panel">
+        <h4>📥 Export This Report</h4>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn btn-export" onclick="exportToExcel('ai-report')">📊 Export AI Report (Excel)</button>
+          <button class="btn btn-export" onclick="exportToExcel('full-report')">📊 Full Financial Report (Excel)</button>
+          <button class="btn btn-export" onclick="exportToExcel('profit-summary')">📊 P&L Summary (Excel)</button>
+        </div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px">
+      <div class="chart-card">
+        <div class="chart-header"><div class="chart-title">📈 Monthly Milk Trend</div></div>
+        <canvas id="monthlyMilkChart" height="160"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-header"><div class="chart-title">💰 Expense Breakdown</div></div>
+        <canvas id="expenseBreakChart" height="160"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROFILE MODAL -->
+  <div class="modal-overlay" id="profileModal">
+    <div class="modal">
+      <div class="modal-header"><h3>My Profile</h3><button class="modal-close" onclick="closeModal('profileModal')">✕</button></div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="form-group"><label>First Name</label><input type="text" id="profileFirstName"/></div>
+          <div class="form-group"><label>Last Name</label><input type="text" id="profileLastName"/></div>
+          <div class="form-group full"><label>Email</label><input type="email" id="profileEmail" disabled/></div>
+          <div class="form-group"><label>Phone</label><input type="tel" id="profilePhone"/></div>
+          <div class="form-group"><label>Role</label><input type="text" id="profileRole" disabled/></div>
+        </div>
+      </div>
+      <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('profileModal')">Cancel</button><button class="btn btn-primary" onclick="saveProfile()">Save Changes</button></div>
+    </div>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ═══════════════════════════════════════
+   AUTH STATE & USERS
+═══════════════════════════════════════ */
+const AUTH = {
+  currentUser: null,
+  selectedRole: 'customer',
+  ADMIN_CODE: 'ADMIN2025',
+  users: JSON.parse(localStorage.getItem('dairyai_users') || 'null') || [
+    {id:1,firstName:'Demo',lastName:'Customer',email:'customer@demo.com',phone:'+91 98765 43210',password:'demo123',role:'customer',joinedAt:'2025-01-15'},
+    {id:2,firstName:'Admin',lastName:'User',email:'admin@demo.com',phone:'+91 99999 88888',password:'admin123',role:'admin',joinedAt:'2025-01-01'}
+  ],
+  userIdCounter: parseInt(localStorage.getItem('dairyai_userIdCounter') || '3')
+};
+
+function saveAuth(){localStorage.setItem('dairyai_users',JSON.stringify(AUTH.users));localStorage.setItem('dairyai_userIdCounter',AUTH.userIdCounter.toString());}
+function saveSession(){if(AUTH.currentUser) localStorage.setItem('dairyai_session',JSON.stringify(AUTH.currentUser));else localStorage.removeItem('dairyai_session');}
+function loadSession(){const s=localStorage.getItem('dairyai_session');if(s) AUTH.currentUser=JSON.parse(s);}
+
+function switchRole(role){
+  AUTH.selectedRole=role;
+  document.getElementById('roleCustomer').classList.toggle('active',role==='customer');
+  document.getElementById('roleAdmin').classList.toggle('active',role==='admin');
+  document.getElementById('loginTitle').textContent=role==='admin'?'Admin Login':'Customer Login';
+  document.getElementById('signupTitle').textContent=role==='admin'?'Create Admin Account':'Create Customer Account';
+  document.getElementById('loginBtn').className='auth-btn'+(role==='admin'?' admin':'');
+  document.getElementById('signupBtn').className='auth-btn'+(role==='admin'?' admin':'');
+  document.getElementById('adminCodeField').style.display=role==='admin'?'flex':'none';
+  document.getElementById('demoText').innerHTML=role==='admin'
+    ?'Admin: <strong>admin@demo.com</strong> / <strong>admin123</strong>'
+    :'Customer: <strong>customer@demo.com</strong> / <strong>demo123</strong>';
+  clearAuthMessages();
+}
+function showLogin(){document.getElementById('loginForm').style.display='block';document.getElementById('signupForm').style.display='none';clearAuthMessages();}
+function showSignup(){document.getElementById('loginForm').style.display='none';document.getElementById('signupForm').style.display='block';clearAuthMessages();}
+function clearAuthMessages(){['loginError','loginSuccess','signupError','signupSuccess'].forEach(id=>{const el=document.getElementById(id);if(el){el.classList.remove('show');el.textContent='';}}); }
+function showAuthMsg(elId,msg){const el=document.getElementById(elId);if(!el) return;el.textContent=msg;el.classList.add('show');}
+
+function handleLogin(){
+  clearAuthMessages();
+  const email=document.getElementById('loginEmail').value.trim().toLowerCase();
+  const password=document.getElementById('loginPassword').value;
+  if(!email||!password){showAuthMsg('loginError','Please fill in both email and password.');return;}
+  const user=AUTH.users.find(u=>u.email.toLowerCase()===email&&u.password===password);
+  if(!user){showAuthMsg('loginError','❌ Invalid email or password.');return;}
+  if(user.role!==AUTH.selectedRole){showAuthMsg('loginError',`❌ This account is registered as ${user.role.toUpperCase()}. Please switch tabs.`);return;}
+  AUTH.currentUser=user;saveSession();
+  showAuthMsg('loginSuccess',`✅ Welcome back, ${user.firstName}! Redirecting...`);
+  setTimeout(enterApp,800);
+}
+
+function handleSignup(){
+  clearAuthMessages();
+  const firstName=document.getElementById('signupFirstName').value.trim();
+  const lastName=document.getElementById('signupLastName').value.trim();
+  const email=document.getElementById('signupEmail').value.trim().toLowerCase();
+  const phone=document.getElementById('signupPhone').value.trim();
+  const password=document.getElementById('signupPassword').value;
+  const confirm=document.getElementById('signupConfirm').value;
+  const adminCode=document.getElementById('signupAdminCode').value;
+  if(!firstName||!lastName||!email||!password){showAuthMsg('signupError','Please fill in all required fields.');return;}
+  if(password.length<6){showAuthMsg('signupError','Password must be at least 6 characters.');return;}
+  if(password!==confirm){showAuthMsg('signupError','❌ Passwords do not match.');return;}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){showAuthMsg('signupError','Please enter a valid email address.');return;}
+  if(AUTH.users.find(u=>u.email.toLowerCase()===email)){showAuthMsg('signupError','❌ An account with this email already exists.');return;}
+  if(AUTH.selectedRole==='admin'&&adminCode!==AUTH.ADMIN_CODE){showAuthMsg('signupError','❌ Invalid admin access code.');return;}
+  const newUser={id:AUTH.userIdCounter++,firstName,lastName,email,phone,password,role:AUTH.selectedRole,joinedAt:new Date().toISOString().split('T')[0]};
+  AUTH.users.push(newUser);saveAuth();AUTH.currentUser=newUser;saveSession();
+  showAuthMsg('signupSuccess',`✅ Account created! Welcome, ${firstName}!`);
+  setTimeout(enterApp,1000);
+}
+
+function handleLogout(){
+  if(!confirm('Are you sure you want to sign out?')) return;
+  AUTH.currentUser=null;saveSession();
+  document.getElementById('userDropdown').classList.remove('open');
+  showAuthScreen();showToast('Signed out successfully','info');
+}
+
+function enterApp(){
+  document.getElementById('authScreen').style.display='none';
+  document.getElementById('sidebar').style.display='';
+  document.getElementById('mainContent').style.display='';
+  applyRoleUI();updateUserChip();loadDashboard();
+  showToast(`Welcome, ${AUTH.currentUser.firstName}! 🎉`,'success');
+  ['loginEmail','loginPassword','signupFirstName','signupLastName','signupEmail','signupPhone','signupPassword','signupConfirm','signupAdminCode'].forEach(id=>{const el=document.getElementById(id);if(el) el.value='';});
+}
+
+function showAuthScreen(){
+  document.getElementById('authScreen').style.display='flex';
+  document.getElementById('sidebar').style.display='none';
+  document.getElementById('mainContent').style.display='none';
+  showLogin();
+}
+
+function applyRoleUI(){document.body.classList.toggle('customer-view',AUTH.currentUser?.role==='customer');}
+
+function updateUserChip(){
+  const u=AUTH.currentUser;if(!u) return;
+  const initials=(u.firstName[0]||'')+(u.lastName[0]||'');
+  document.getElementById('userAvatar').textContent=initials.toUpperCase();
+  document.getElementById('userAvatar').className='user-avatar'+(u.role==='admin'?' admin':'');
+  document.getElementById('userChipName').textContent=u.firstName;
+  document.getElementById('userDropdownName').textContent=`${u.firstName} ${u.lastName}`;
+  document.getElementById('userDropdownEmail').textContent=u.email;
+  const roleEl=document.getElementById('userDropdownRole');
+  roleEl.textContent=u.role==='admin'?'🛡️ Administrator':'👨‍🌾 Customer';
+  roleEl.className='user-dropdown-role'+(u.role==='admin'?' admin':'');
+}
+function toggleUserDropdown(){document.getElementById('userDropdown').classList.toggle('open');}
+document.addEventListener('click',e=>{if(!e.target.closest('.user-menu')) document.getElementById('userDropdown')?.classList.remove('open');});
+
+function openProfile(){
+  const u=AUTH.currentUser;if(!u) return;
+  document.getElementById('userDropdown').classList.remove('open');
+  document.getElementById('profileFirstName').value=u.firstName;
+  document.getElementById('profileLastName').value=u.lastName;
+  document.getElementById('profileEmail').value=u.email;
+  document.getElementById('profilePhone').value=u.phone||'';
+  document.getElementById('profileRole').value=u.role.toUpperCase();
+  openModal('profileModal');
+}
+function saveProfile(){
+  const u=AUTH.currentUser;if(!u) return;
+  u.firstName=document.getElementById('profileFirstName').value.trim()||u.firstName;
+  u.lastName=document.getElementById('profileLastName').value.trim()||u.lastName;
+  u.phone=document.getElementById('profilePhone').value.trim();
+  const idx=AUTH.users.findIndex(x=>x.id===u.id);if(idx!==-1) AUTH.users[idx]=u;
+  saveAuth();saveSession();updateUserChip();closeModal('profileModal');
+  showToast('✅ Profile updated!','success');
+}
+
+/* ═══ USER MANAGEMENT ═══ */
+function loadUsers(){
+  if(AUTH.currentUser?.role!=='admin'){showToast('Access denied','error');return;}
+  document.getElementById('userTotalCount').textContent=AUTH.users.length;
+  document.getElementById('userCustCount').textContent=AUTH.users.filter(u=>u.role==='customer').length;
+  document.getElementById('userAdminCount').textContent=AUTH.users.filter(u=>u.role==='admin').length;
+  renderUsersTable(AUTH.users);
+}
+function renderUsersTable(users){
+  const tbody=document.getElementById('usersBody');
+  if(!users.length){tbody.innerHTML='<tr><td colspan="6" class="loading">No users found.</td></tr>';return;}
+  tbody.innerHTML=users.map(u=>`<tr><td><strong style="color:#fff">${escHtml(u.firstName)} ${escHtml(u.lastName)}</strong></td><td>${escHtml(u.email)}</td><td>${escHtml(u.phone||'—')}</td><td><span class="badge badge-${u.role}">${u.role==='admin'?'🛡️ Admin':'👨‍🌾 Customer'}</span></td><td>${u.joinedAt}</td><td>${u.id!==AUTH.currentUser.id?`<button class="btn-icon" onclick="deleteUser(${u.id})" style="color:var(--rose)">🗑️</button>`:'<span style="color:var(--txt3);font-size:0.7rem">You</span>'}</td></tr>`).join('');
+}
+function filterUsers(){
+  const q=document.getElementById('userSearch').value.toLowerCase();
+  const role=document.getElementById('userRoleFilter').value;
+  renderUsersTable(AUTH.users.filter(u=>{const mQ=!q||(u.firstName+u.lastName+u.email+(u.phone||'')).toLowerCase().includes(q);const mR=!role||u.role===role;return mQ&&mR;}));
+}
+function deleteUser(id){
+  if(!confirm('Delete this user?')) return;
+  const idx=AUTH.users.findIndex(u=>u.id===id);
+  if(idx!==-1){AUTH.users.splice(idx,1);saveAuth();showToast('User deleted','info');loadUsers();}
+}
+
+/* ═══════════════════════════════════════
+   DATA STORE
+═══════════════════════════════════════ */
+const DB = {
+  animals: [
+    {id:'COW001',name:'Lakshmi',breed:'Holstein Friesian',age:4,weight:480,lactation_cycle:3,status:'Healthy',notes:'Top producer',health_history:['2024-01-10: Routine vaccination','2024-03-05: Deworming done']},
+    {id:'COW002',name:'Ganga',breed:'Jersey',age:3,weight:360,lactation_cycle:2,status:'Healthy',notes:'',health_history:['2024-02-14: FMD vaccination']},
+    {id:'COW003',name:'Meena',breed:'Gir',age:5,weight:410,lactation_cycle:4,status:'Watch',notes:'Slight lethargy',health_history:['2024-03-20: Vet visit — mild fever','2024-01-08: Deworming']},
+    {id:'COW004',name:'Radha',breed:'Sahiwal',age:2,weight:320,lactation_cycle:1,status:'Healthy',notes:'First lactation',health_history:['2024-02-20: Initial health check']},
+    {id:'BUF001',name:'Kali',breed:'Murrah Buffalo',age:6,weight:560,lactation_cycle:5,status:'Dry',notes:'Dry period',health_history:['2024-03-01: Dry-off treatment']}
+  ],
+  milk_records: [
+    {date:'2025-04-20',animal_id:'COW001',morning:8,evening:7,total:15},
+    {date:'2025-04-20',animal_id:'COW002',morning:5,evening:4.5,total:9.5},
+    {date:'2025-04-20',animal_id:'COW003',morning:6,evening:5,total:11},
+    {date:'2025-04-20',animal_id:'COW004',morning:4,evening:3.5,total:7.5},
+    {date:'2025-04-21',animal_id:'COW001',morning:8.5,evening:7.5,total:16},
+    {date:'2025-04-21',animal_id:'COW002',morning:5.5,evening:4.5,total:10},
+    {date:'2025-04-21',animal_id:'COW003',morning:6.5,evening:5.5,total:12},
+    {date:'2025-04-22',animal_id:'COW001',morning:9,evening:8,total:17},
+    {date:'2025-04-22',animal_id:'COW002',morning:5,evening:4,total:9},
+    {date:'2025-04-22',animal_id:'COW003',morning:7,evening:6,total:13},
+    {date:'2025-04-23',animal_id:'COW001',morning:8,evening:7,total:15},
+    {date:'2025-04-23',animal_id:'COW002',morning:5.5,evening:5,total:10.5},
+    {date:'2025-04-24',animal_id:'COW001',morning:9,evening:8.5,total:17.5},
+    {date:'2025-04-24',animal_id:'COW002',morning:6,evening:5,total:11},
+    {date:'2025-04-24',animal_id:'COW003',morning:7,evening:6.5,total:13.5},
+    {date:'2025-04-25',animal_id:'COW001',morning:8.5,evening:8,total:16.5},
+    {date:'2025-04-25',animal_id:'COW002',morning:5.5,evening:5,total:10.5},
+    {date:'2025-04-26',animal_id:'COW001',morning:9,evening:8,total:17},
+    {date:'2025-04-26',animal_id:'COW002',morning:6,evening:5.5,total:11.5},
+    {date:'2025-04-26',animal_id:'COW003',morning:7.5,evening:6.5,total:14},
+    {date:'2025-04-27',animal_id:'COW001',morning:9,evening:8,total:17},
+    {date:'2025-04-27',animal_id:'COW002',morning:6,evening:5,total:11},
+    {date:'2025-04-27',animal_id:'COW003',morning:7,evening:6,total:13},
+    {date:'2025-04-27',animal_id:'COW004',morning:4.5,evening:4,total:8.5}
+  ],
+  feed_records: [
+    {date:'2025-04-26',animal_id:'COW001',feed_type:'Green Fodder',quantity_kg:15,cost_per_kg:3,total_cost:45},
+    {date:'2025-04-26',animal_id:'COW001',feed_type:'Concentrate',quantity_kg:5,cost_per_kg:18,total_cost:90},
+    {date:'2025-04-26',animal_id:'COW002',feed_type:'Green Fodder',quantity_kg:12,cost_per_kg:3,total_cost:36},
+    {date:'2025-04-27',animal_id:'COW001',feed_type:'Green Fodder',quantity_kg:15,cost_per_kg:3,total_cost:45},
+    {date:'2025-04-27',animal_id:'COW002',feed_type:'Concentrate',quantity_kg:4,cost_per_kg:18,total_cost:72}
+  ],
+  expenses: [
+    {id:1,date:'2025-04-01',category:'Feed',description:'Green fodder purchase',amount:4500},
+    {id:2,date:'2025-04-05',category:'Veterinary',description:'Routine checkup + deworming',amount:1800},
+    {id:3,date:'2025-04-10',category:'Feed',description:'Concentrate feed — 50kg',amount:900},
+    {id:4,date:'2025-04-15',category:'Labour',description:'Farm worker salary',amount:8000},
+    {id:5,date:'2025-04-18',category:'Utilities',description:'Electricity & water',amount:1200},
+    {id:6,date:'2025-04-22',category:'Equipment',description:'Milking machine service',amount:2500},
+    {id:7,date:'2025-04-25',category:'Feed',description:'Mineral mixture & silage',amount:1600}
+  ],
+  income: [
+    {id:1,date:'2025-04-05',source:'Milk Sale',litres:280,price_per_litre:46,amount:12880},
+    {id:2,date:'2025-04-12',source:'Milk Sale',litres:310,price_per_litre:46,amount:14260},
+    {id:3,date:'2025-04-20',source:'Milk Sale',litres:295,price_per_litre:47,amount:13865},
+    {id:4,date:'2025-04-26',source:'Calf Sale',litres:0,price_per_litre:0,amount:15000}
+  ],
+  inventory: [
+    {item:'Green Fodder',unit:'kg',quantity:280,min_threshold:100,cost_per_unit:3},
+    {item:'Concentrate Feed',unit:'kg',quantity:45,min_threshold:50,cost_per_unit:18},
+    {item:'Mineral Mixture',unit:'kg',quantity:8,min_threshold:10,cost_per_unit:120},
+    {item:'FMD Vaccine',unit:'doses',quantity:20,min_threshold:15,cost_per_unit:85},
+    {item:'Dewormer',unit:'vials',quantity:5,min_threshold:10,cost_per_unit:250},
+    {item:'Dry Fodder',unit:'kg',quantity:320,min_threshold:80,cost_per_unit:4}
+  ],
+  dairy_products: [
+    {id:1,name:'Fresh Cow Milk',category:'liquid',emoji:'🥛',bg:'prod-bg-milk',desc:'Fresh whole cow milk, rich in calcium and protein. Sourced from our Holstein Friesian herd.',price:52,unit:'litre',stock:120,min_stock:30,fat:3.5,protein:3.2,shelf_life:2,carbs:4.8,calories:61},
+    {id:2,name:'Buffalo Milk',category:'liquid',emoji:'🥛',bg:'prod-bg-milk',desc:'Rich creamy buffalo milk with higher fat content. Ideal for making sweets and paneer.',price:65,unit:'litre',stock:80,min_stock:20,fat:7.0,protein:4.5,shelf_life:2,carbs:5.2,calories:97},
+    {id:3,name:'Toned Milk (3% Fat)',category:'liquid',emoji:'🥛',bg:'prod-bg-milk',desc:'Standardized milk with reduced fat. Perfect for health-conscious consumers.',price:44,unit:'litre',stock:200,min_stock:50,fat:3.0,protein:3.0,shelf_life:2,carbs:4.7,calories:58},
+    {id:4,name:'Paneer (Fresh)',category:'solid',emoji:'🧀',bg:'prod-bg-paneer',desc:'Freshly prepared cottage cheese from pure cow milk. Soft, firm texture ideal for cooking.',price:380,unit:'kg',stock:25,min_stock:5,fat:20.0,protein:18.3,shelf_life:5,carbs:1.2,calories:265},
+    {id:5,name:'Desi Ghee',category:'fat',emoji:'🫙',bg:'prod-bg-ghee',desc:'Pure clarified butter made from cow milk using traditional bilona method. Rich golden colour.',price:850,unit:'kg',stock:15,min_stock:3,fat:99.7,protein:0.3,shelf_life:365,carbs:0,calories:898},
+    {id:6,name:'White Butter',category:'fat',emoji:'🧈',bg:'prod-bg-butter',desc:'Unsalted fresh white butter churned from cream. Ideal for spreading and cooking.',price:480,unit:'kg',stock:20,min_stock:5,fat:80.0,protein:0.9,shelf_life:30,carbs:0.1,calories:717},
+    {id:7,name:'Dahi (Curd)',category:'fermented',emoji:'🥣',bg:'prod-bg-yogurt',desc:'Thick creamy curd made from fresh cow milk. Rich in probiotics for gut health.',price:60,unit:'kg',stock:50,min_stock:15,fat:3.2,protein:3.5,shelf_life:7,carbs:4.1,calories:60},
+    {id:8,name:'Lassi (Sweet)',category:'fermented',emoji:'🥤',bg:'prod-bg-yogurt',desc:'Refreshing churned yogurt drink with sugar. Made from fresh curd.',price:35,unit:'500ml',stock:40,min_stock:10,fat:2.5,protein:3.1,shelf_life:3,carbs:12.0,calories:85},
+    {id:9,name:'Khoa / Mawa',category:'processed',emoji:'🍮',bg:'prod-bg-khoa',desc:'Concentrated milk solids made by evaporating milk. Used in Indian sweets and mithai.',price:280,unit:'kg',stock:10,min_stock:3,fat:25.0,protein:20.0,shelf_life:14,carbs:35.0,calories:450},
+    {id:10,name:'Fresh Cream (25%)',category:'fat',emoji:'🍶',bg:'prod-bg-cream',desc:'Fresh cream with 25% fat content. Perfect for desserts, gravies and baking.',price:180,unit:'500ml',stock:30,min_stock:8,fat:25.0,protein:2.0,shelf_life:7,carbs:3.5,calories:257},
+    {id:11,name:'Cheddar Cheese',category:'solid',emoji:'🧀',bg:'prod-bg-cheese',desc:'Aged cheddar cheese with sharp flavour. Made from pure cow milk, naturally ripened.',price:620,unit:'kg',stock:8,min_stock:2,fat:33.0,protein:25.0,shelf_life:90,carbs:1.3,calories:403},
+    {id:12,name:'Buttermilk (Chaas)',category:'fermented',emoji:'🥛',bg:'prod-bg-yogurt',desc:'Light, refreshing buttermilk with cumin and salt. Great for digestion.',price:25,unit:'500ml',stock:60,min_stock:20,fat:0.5,protein:3.5,shelf_life:3,carbs:4.6,calories:40}
+  ],
+  expiry_items: [
+    {id:1,name:'FMD Vaccine (Batch A)',type:'Medicine',batch:'FMD-2024-A',mfg_date:'2024-01-15',exp_date:'2025-01-15',quantity:10,notes:'Store at 2-8°C'},
+    {id:2,name:'Ivermectin Injectable',type:'Medicine',batch:'IVM-B23',mfg_date:'2023-06-01',exp_date:'2025-06-01',quantity:5,notes:''},
+    {id:3,name:'Dewormer Tablets',type:'Medicine',batch:'DW-450',mfg_date:'2024-03-10',exp_date:'2025-04-25',quantity:20,notes:'Keep dry'},
+    {id:4,name:'Mineral Supplement Mix',type:'Feed',batch:'MIN-23B',mfg_date:'2023-12-01',exp_date:'2025-05-01',quantity:15,notes:''},
+    {id:5,name:'Teat Dip Solution',type:'Chemical',batch:'TD-24A',mfg_date:'2024-02-20',exp_date:'2025-08-20',quantity:3,notes:'Dilute before use'},
+    {id:6,name:'Antibiotic (Penicillin)',type:'Medicine',batch:'PEN-24C',mfg_date:'2024-06-01',exp_date:'2025-04-30',quantity:12,notes:'Refrigerate'},
+    {id:7,name:'HS Vaccine',type:'Medicine',batch:'HS-25A',mfg_date:'2025-01-10',exp_date:'2026-01-10',quantity:25,notes:''},
+    {id:8,name:'Calcium Supplement',type:'Feed',batch:'CAL-24B',mfg_date:'2024-04-01',exp_date:'2025-10-01',quantity:8,notes:''}
+  ],
+  expIdCounter: 9,
+  productIdCounter: 13
+};
+
+let charts = {};
+let chatHistory = [];
+let lastGeneratedReportText = '';
+
+/* ═══════════════════════════════════════
+   CLAUDE AI — WORKING IMPLEMENTATION
+═══════════════════════════════════════ */
+const CLAUDE_SYSTEM = `You are DairyAI Pro, an expert AI advisor for dairy farm management in India.
+You have deep knowledge of:
+- Cattle breeds (Holstein Friesian, Jersey, Gir, Sahiwal, Murrah Buffalo, Crossbreed)
+- Animal health, disease diagnosis, and treatment protocols
+- Milk yield optimization strategies for Indian conditions
+- Feed and nutrition planning for Indian dairy farms
+- Financial management and profitability for dairy operations
+- Weather impacts on cattle productivity and health
+- Indian dairy farming practices, NDDB schemes, and market rates
+- Veterinary care, vaccination schedules, and disease prevention
+
+Always provide practical, actionable advice tailored to Indian dairy farming. Use ₹ for currency.
+Be concise but thorough. Format responses clearly using bullet points or numbered lists where appropriate.
+When discussing specific animals from the farm data provided, refer to them by name.`;
+
+async function callClaude(userMessage, systemPrompt, history) {
+  const sys = systemPrompt || CLAUDE_SYSTEM;
+  const msgs = history && history.length > 0 ? [...history, {role:'user', content:userMessage}] : [{role:'user', content:userMessage}];
+  
+  const response = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 1000,
+      system: sys,
+      messages: msgs
+    })
+  });
+  
+  if (!response.ok) {
+    const errData = await response.json().catch(() => ({}));
+    throw new Error(errData?.error?.message || `API error: HTTP ${response.status}`);
+  }
+  
+  const data = await response.json();
+  const textBlocks = (data.content || []).filter(b => b.type === 'text').map(b => b.text);
+  return textBlocks.join('\n') || 'No response received.';
+}
+
+function getFarmContext() {
+  const totalIncome = DB.income.reduce((s,i) => s+i.amount, 0);
+  const totalExpense = DB.expenses.reduce((s,e) => s+e.amount, 0);
+  const dates = [...new Set(DB.milk_records.map(r=>r.date))].sort();
+  const latestDate = dates[dates.length-1] || '';
+  const todayMilk = DB.milk_records.filter(r=>r.date===latestDate).reduce((s,r)=>s+r.total,0);
+  const totalLitres = DB.income.reduce((s,i)=>s+(i.litres||0),0);
+  const avgDailyMilk = dates.length ? (DB.milk_records.reduce((s,r)=>s+r.total,0) / dates.length).toFixed(1) : 0;
+  const lowStock = DB.inventory.filter(i=>i.quantity<=i.min_threshold);
+  const expiring = DB.expiry_items.filter(i=>{const d=getDaysLeft(i.exp_date);return d>0&&d<=7;});
+  const expired = DB.expiry_items.filter(i=>getDaysLeft(i.exp_date)<=0);
+  
+  return `
+FARM DATA CONTEXT:
+- Animals: ${DB.animals.length} total | ${DB.animals.filter(a=>a.status==='Healthy').length} Healthy, ${DB.animals.filter(a=>a.status==='Sick').length} Sick, ${DB.animals.filter(a=>a.status==='Watch').length} Under Watch, ${DB.animals.filter(a=>a.status==='Dry').length} Dry
+- Animal details: ${DB.animals.map(a=>`${a.name}(${a.id}, ${a.breed}, ${a.status})`).join('; ')}
+- Latest milk date: ${latestDate}, total: ${todayMilk}L
+- Average daily milk yield: ${avgDailyMilk}L/day
+- Total income: ₹${totalIncome.toLocaleString()} | Total expenses: ₹${totalExpense.toLocaleString()} | Net profit: ₹${(totalIncome-totalExpense).toLocaleString()}
+- Cost per litre: ₹${totalLitres ? (totalExpense/totalLitres).toFixed(2) : 'N/A'}
+- Low stock items: ${lowStock.length ? lowStock.map(i=>i.item).join(', ') : 'None'}
+- Expiring soon (≤7 days): ${expiring.length ? expiring.map(i=>i.name).join(', ') : 'None'}
+- Expired items: ${expired.length ? expired.map(i=>i.name).join(', ') : 'None'}
+- Dairy products: ${DB.dairy_products.length} products, ${DB.dairy_products.filter(p=>p.stock<=p.min_stock).length} low stock`;
+}
+
+/* ═══ CHAT ═══ */
+function initAiPage() { populateAnimalDropdowns(); }
+function setupAiTabs() {
+  document.querySelectorAll('.ai-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.ai-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.ai-tab-content').forEach(c => c.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById(`tab-${tab.dataset.tab}`)?.classList.add('active');
+    });
+  });
+}
+function handleChatKey(e) { if(e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat(); } }
+function setChat(msg) { document.getElementById('chatInput').value = msg; sendChat(); }
+
+function appendChatMsg(role, htmlContent, isThinking=false) {
+  const chatEl = document.getElementById('chatMessages');
+  const id = 'msg_' + Date.now() + '_' + Math.random().toString(36).slice(2);
+  const avatarClass = role === 'user' ? 'user' : 'ai';
+  const avatarIcon = role === 'user' ? '👨‍🌾' : '🤖';
+  const bubbleContent = isThinking
+    ? `<div class="thinking-dots"><span></span><span></span><span></span></div> Thinking...`
+    : htmlContent;
+  const div = document.createElement('div');
+  div.className = `chat-msg ${role === 'user' ? 'user' : 'ai'}`;
+  div.id = id;
+  div.innerHTML = `<div class="chat-avatar ${avatarClass}">${avatarIcon}</div><div class="chat-bubble">${bubbleContent}</div>`;
+  chatEl.appendChild(div);
+  chatEl.scrollTop = chatEl.scrollHeight;
+  return id;
+}
+
+async function sendChat() {
+  const input = document.getElementById('chatInput');
+  const sendBtn = document.getElementById('chatSendBtn');
+  const msg = input.value.trim();
+  if (!msg || sendBtn.disabled) return;
+  
+  input.value = '';
+  sendBtn.disabled = true;
+  
+  appendChatMsg('user', escHtml(msg));
+  const thinkId = appendChatMsg('ai', '', true);
+  
+  const farmContext = getFarmContext();
+  const fullUserMsg = `${farmContext}\n\nUser Question: ${msg}`;
+  
+  chatHistory.push({role: 'user', content: fullUserMsg});
+  
+  try {
+    const reply = await callClaude(fullUserMsg, CLAUDE_SYSTEM, chatHistory.slice(0, -1));
+    chatHistory.push({role: 'assistant', content: reply});
+    // Keep history manageable (last 10 exchanges)
+    if (chatHistory.length > 20) chatHistory = chatHistory.slice(-20);
+    
+    const thinkEl = document.getElementById(thinkId);
+    if (thinkEl) {
+      thinkEl.querySelector('.chat-bubble').innerHTML = formatAIText(reply);
+    }
+  } catch(err) {
+    chatHistory.pop(); // remove the failed user message
+    const thinkEl = document.getElementById(thinkId);
+    if (thinkEl) {
+      thinkEl.querySelector('.chat-bubble').innerHTML = `<span style="color:var(--rose)">⚠️ ${escHtml(err.message || 'Connection error. Please try again.')}</span>`;
+    }
+  }
+  
+  document.getElementById('chatMessages').scrollTop = 9999;
+  sendBtn.disabled = false;
+  input.focus();
+}
+
+/* ═══ HEALTH PREDICTOR ═══ */
+async function predictHealth() {
+  const animalId = document.getElementById('hpAnimal').value;
+  const weight = document.getElementById('hpWeight').value;
+  const age = document.getElementById('hpAge').value;
+  const drop = document.getElementById('hpDrop').value;
+  const temp = document.getElementById('hpTemp').value;
+  const symptoms = document.getElementById('hpSymptoms').value;
+  const btn = document.getElementById('healthAnalyzeBtn');
+  const resultEl = document.getElementById('healthResult');
+  
+  resultEl.style.display = 'block';
+  resultEl.className = 'ai-thinking';
+  resultEl.innerHTML = `<div class="thinking-dots"><span></span><span></span><span></span></div><span>Analyzing health parameters with AI...</span>`;
+  btn.disabled = true;
+  
+  const animal = DB.animals.find(a => a.id === animalId);
+  const prompt = `Analyze health risk for this dairy cow:
+- Animal: ${animalId} (${animal?.name || 'Unknown'}, ${animal?.breed || 'Unknown'})
+- Age: ${age} years, Weight: ${weight}kg
+- Recent milk drop: ${drop}%, Body temperature: ${temp}°C (normal range: 38.0–39.0°C)
+- Reported symptoms: ${symptoms || 'None'}
+- Health history: ${(animal?.health_history || []).join('; ') || 'No history available'}
+
+Please provide:
+1) Risk level (LOW / MEDIUM / HIGH) with a score out of 100
+2) Top 3 most likely health conditions based on these parameters
+3) 4-5 immediate action recommendations
+4) When to call a veterinarian
+5) Preventive measures for the future
+
+Format with clear headings. Be practical and specific to Indian dairy farming conditions.`;
+
+  try {
+    const reply = await callClaude(prompt, CLAUDE_SYSTEM, []);
+    const level = reply.toLowerCase().includes('high') ? 'danger' : reply.toLowerCase().includes('medium') ? 'warning' : 'success';
+    resultEl.className = `ai-result ${level}`;
+    resultEl.innerHTML = `<h4>🔬 Health Analysis — ${animalId} (${animal?.name || ''})</h4>${formatAIText(reply)}`;
+  } catch(err) {
+    resultEl.className = 'ai-result danger';
+    resultEl.innerHTML = `<h4>⚠️ Error</h4><p>${escHtml(err.message || 'Could not connect to AI service. Please try again.')}</p>`;
+  }
+  btn.disabled = false;
+}
+
+/* ═══ MILK FORECAST ═══ */
+async function predictMilk() {
+  const animalId = document.getElementById('mpAnimal').value;
+  const season = document.getElementById('mpSeason').value;
+  if (!animalId) { showToast('Select an animal', 'error'); return; }
+  const btn = document.getElementById('milkForecastBtn');
+  const resultEl = document.getElementById('milkPredResult');
+  
+  resultEl.style.display = 'block';
+  resultEl.className = 'ai-thinking';
+  resultEl.innerHTML = `<div class="thinking-dots"><span></span><span></span><span></span></div><span>Forecasting milk yield with AI...</span>`;
+  btn.disabled = true;
+  
+  const animal = DB.animals.find(a => a.id === animalId);
+  const animalMilk = DB.milk_records.filter(r => r.animal_id === animalId).slice(-7);
+  const avgMilk = animalMilk.length ? (animalMilk.reduce((s,r) => s+r.total, 0) / animalMilk.length).toFixed(1) : 'unknown';
+  
+  const prompt = `Generate a 7-day milk yield forecast for this dairy cow:
+- Cow: ${animalId} (${animal?.name || 'Unknown'}, ${animal?.breed || 'Unknown'})
+- Lactation cycle: ${animal?.lactation_cycle || 1}, Weight: ${animal?.weight || 400}kg
+- Current status: ${animal?.status || 'Healthy'}
+- Season: ${season}
+- Recent average daily yield: ${avgMilk}L
+- Recent milk records: ${animalMilk.map(r=>`${r.date}: ${r.total}L`).join(', ') || 'No recent data'}
+
+Please provide:
+1) Day-by-day prediction in EXACTLY this format for each day: "Day 1: X.X L" (one per line)
+2) Overall trend analysis (increasing/stable/decreasing)
+3) 3-4 specific optimization tips for this breed in ${season}
+4) Estimated weekly total and comparison to current average
+
+Be specific and realistic based on the breed and season.`;
+
+  try {
+    const reply = await callClaude(prompt, CLAUDE_SYSTEM, []);
+    resultEl.className = 'ai-result success';
+    resultEl.innerHTML = `<h4>🥛 7-Day Forecast — ${animalId} (${animal?.name || ''})</h4>${formatAIText(reply)}`;
+    
+    // Build forecast chart
+    const dayMatches = reply.match(/Day\s*\d+:\s*(\d+\.?\d*)\s*L/gi);
+    if (dayMatches && dayMatches.length >= 4) {
+      const vals = dayMatches.map(m => {
+        const nums = m.match(/(\d+\.?\d*)/g);
+        return parseFloat(nums[nums.length-1]);
+      });
+      const labels = dayMatches.map((_, i) => `Day ${i+1}`);
+      const canvas = document.getElementById('milkForecastChart');
+      canvas.style.display = 'block';
+      if (charts.milkForecast) charts.milkForecast.destroy();
+      charts.milkForecast = new Chart(canvas.getContext('2d'), {
+        type:'line',
+        data:{labels,datasets:[{label:'Predicted Milk (L)',data:vals,borderColor:'#3b82f6',backgroundColor:'rgba(59,130,246,0.1)',fill:true,tension:0.4,borderWidth:2.5,pointRadius:6,pointBackgroundColor:'#0d1117',pointBorderColor:'#3b82f6',pointBorderWidth:2}]},
+        options:{animation:{duration:800},plugins:{legend:{display:false}},scales:{x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#64748b'}},y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#64748b',callback:v=>`${v}L`},beginAtZero:false}}}
+      });
+    }
+  } catch(err) {
+    resultEl.className = 'ai-result danger';
+    resultEl.innerHTML = `<h4>⚠️ Error</h4><p>${escHtml(err.message || 'Could not connect to AI service.')}</p>`;
+  }
+  btn.disabled = false;
+}
+
+/* ═══ WEATHER ADVICE ═══ */
+async function getWeatherAdvice() {
+  const location = document.getElementById('weatherLocation').value;
+  const temp = document.getElementById('weatherTempInput').value;
+  const humidity = document.getElementById('weatherHumidity').value;
+  const condition = document.getElementById('weatherCondition').value;
+  const btn = document.getElementById('weatherAdviceBtn');
+  const resultEl = document.getElementById('weatherResult');
+  
+  resultEl.style.display = 'block';
+  resultEl.className = 'ai-thinking';
+  resultEl.innerHTML = `<div class="thinking-dots"><span></span><span></span><span></span></div><span>Analyzing weather conditions with AI...</span>`;
+  btn.disabled = true;
+  
+  const prompt = `Provide weather-based cattle management advice for an Indian dairy farm:
+- Location: ${location}
+- Temperature: ${temp}°C, Humidity: ${humidity}%, Condition: ${condition}
+- Farm animals: ${DB.animals.map(a=>`${a.name}(${a.breed})`).join(', ')}
+
+Please provide:
+1) Heat/cold stress risk assessment (LOW / CAUTION / WARNING) with explanation
+2) 5-6 specific cattle management recommendations for today
+3) Feeding and water adjustments needed
+4) Shelter, ventilation and cooling/warming tips
+5) Signs of heat/cold stress to watch for
+6) Best milking schedule for this weather
+
+Be specific to Indian climate conditions and the breeds mentioned.`;
+
+  try {
+    const reply = await callClaude(prompt, CLAUDE_SYSTEM, []);
+    const alertLevel = reply.toLowerCase().includes('warning') ? 'danger' : reply.toLowerCase().includes('caution') ? 'warning' : 'success';
+    resultEl.className = `ai-result ${alertLevel}`;
+    resultEl.innerHTML = `<h4>🌤️ Weather Advice — ${escHtml(location)} (${temp}°C, ${condition})</h4>${formatAIText(reply)}`;
+  } catch(err) {
+    resultEl.className = 'ai-result danger';
+    resultEl.innerHTML = `<h4>⚠️ Error</h4><p>${escHtml(err.message || 'Could not connect to AI.')}</p>`;
+  }
+  btn.disabled = false;
+}
+
+/* ═══ FEED RECOMMENDATION ═══ */
+async function getFeedRecommendation() {
+  const breed = document.getElementById('frBreed').value;
+  const weight = document.getElementById('frWeight').value;
+  const milkOut = document.getElementById('frMilk').value;
+  const lactation = document.getElementById('frLactation').value;
+  const resultEl = document.getElementById('feedResult');
+  
+  resultEl.style.display = 'block';
+  resultEl.className = 'ai-thinking';
+  resultEl.innerHTML = `<div class="thinking-dots"><span></span><span></span><span></span></div><span>Calculating optimal feed plan with AI...</span>`;
+  
+  const prompt = `Create a detailed daily feed plan for an Indian dairy cow:
+- Breed: ${breed}, Weight: ${weight}kg, Daily milk yield: ${milkOut}L, Lactation cycle: ${lactation}
+
+Please provide:
+1) Exact daily feed quantities in a table format:
+   | Feed Type | Quantity | Feeding Time | Cost (₹) |
+   (Include: Green Fodder, Dry Fodder/Hay, Concentrate, Mineral Mixture, Water)
+2) Feeding schedule (morning / afternoon / evening split)
+3) Total estimated daily feed cost in ₹
+4) 3 tips to improve milk fat and protein quality
+5) Any supplements recommended for this lactation stage
+
+Use realistic Indian market prices for feed items.`;
+
+  try {
+    const reply = await callClaude(prompt, CLAUDE_SYSTEM, []);
+    resultEl.className = 'ai-result success';
+    resultEl.innerHTML = `<h4>🌾 Daily Feed Plan — ${escHtml(breed)} (${weight}kg, ${milkOut}L/day)</h4>${formatAIText(reply)}`;
+  } catch(err) {
+    resultEl.className = 'ai-result danger';
+    resultEl.innerHTML = `<h4>⚠️ Error</h4><p>${escHtml(err.message || 'Could not connect to AI.')}</p>`;
+  }
+}
+
+/* ═══ GENERATE AI REPORT ═══ */
+async function generateReport() {
+  const period = document.getElementById('reportPeriod').value;
+  const focus = document.getElementById('reportFocus').value;
+  const btn = document.getElementById('generateReportBtn');
+  const resultEl = document.getElementById('reportResult');
+  const exportPanel = document.getElementById('reportExportPanel');
+  
+  resultEl.style.display = 'block';
+  resultEl.className = 'ai-thinking';
+  resultEl.innerHTML = `<div class="thinking-dots"><span></span><span></span><span></span></div><span>Generating comprehensive farm performance report...</span>`;
+  exportPanel.style.display = 'none';
+  btn.disabled = true;
+  
+  const totalIncome = DB.income.reduce((s,i) => s+i.amount, 0);
+  const totalExpense = DB.expenses.reduce((s,e) => s+e.amount, 0);
+  const profit = totalIncome - totalExpense;
+  const totalLitres = DB.income.reduce((s,i) => s+(i.litres||0), 0);
+  const dates = [...new Set(DB.milk_records.map(r=>r.date))].sort();
+  const avgDailyMilk = dates.length ? (DB.milk_records.reduce((s,r)=>s+r.total,0)/dates.length).toFixed(1) : 0;
+  const expiring = DB.expiry_items.filter(i=>{const d=getDaysLeft(i.exp_date);return d>0&&d<=7;});
+  const expired = DB.expiry_items.filter(i=>getDaysLeft(i.exp_date)<=0);
+  const lowStock = DB.inventory.filter(i=>i.quantity<=i.min_threshold);
+  const cats = {};
+  DB.expenses.forEach(e=>{cats[e.category]=(cats[e.category]||0)+e.amount;});
+  
+  const prompt = `Generate a comprehensive ${period === 'week' ? '7-day' : period === 'month' ? '30-day' : 'quarterly'} farm performance report focused on: ${focus}
+
+COMPLETE FARM DATA:
+
+ANIMAL SUMMARY:
+- Total: ${DB.animals.length} animals
+- Healthy: ${DB.animals.filter(a=>a.status==='Healthy').length}
+- Under Watch: ${DB.animals.filter(a=>a.status==='Watch').length}  
+- Sick: ${DB.animals.filter(a=>a.status==='Sick').length}
+- Dry: ${DB.animals.filter(a=>a.status==='Dry').length}
+- Animals: ${DB.animals.map(a=>`${a.name}(${a.id}, ${a.breed}, ${a.age}yrs, ${a.weight}kg, ${a.status})`).join('; ')}
+
+MILK PRODUCTION:
+- Average daily yield: ${avgDailyMilk}L
+- Total milk records: ${DB.milk_records.length} entries
+- Top producer: ${DB.animals.find(a=>a.id==='COW001')?.name || 'COW001'} (~17L/day)
+
+FINANCIAL SUMMARY:
+- Total Income: ₹${totalIncome.toLocaleString()}
+- Total Expenses: ₹${totalExpense.toLocaleString()}
+- Net Profit: ₹${profit.toLocaleString()}
+- Profit Margin: ${totalIncome ? ((profit/totalIncome)*100).toFixed(1) : 0}%
+- Cost per Litre: ₹${totalLitres ? (totalExpense/totalLitres).toFixed(2) : 'N/A'}
+- Total Litres Sold: ${totalLitres}L
+- Expense Breakdown: ${Object.entries(cats).map(([k,v])=>`${k}: ₹${v}`).join(', ')}
+
+INVENTORY & EXPIRY:
+- Low stock alerts: ${lowStock.length} items (${lowStock.map(i=>i.item).join(', ')||'None'})
+- Items expiring soon: ${expiring.length} (${expiring.map(i=>i.name).join(', ')||'None'})
+- Expired items: ${expired.length} (${expired.map(i=>i.name).join(', ')||'None'})
+
+DAIRY PRODUCTS:
+- Total products: ${DB.dairy_products.length}
+- Low stock products: ${DB.dairy_products.filter(p=>p.stock<=p.min_stock).length}
+
+Please generate a professional report with these sections:
+1. EXECUTIVE SUMMARY (3-4 sentences)
+2. KEY PERFORMANCE INDICATORS (table format with metrics and benchmarks)
+3. MILK PRODUCTION ANALYSIS
+4. FINANCIAL PERFORMANCE ANALYSIS
+5. ANIMAL HEALTH STATUS
+6. TOP 3 STRENGTHS
+7. TOP 3 AREAS FOR IMPROVEMENT
+8. 5 ACTIONABLE RECOMMENDATIONS (specific, measurable)
+9. RISK ASSESSMENT (Low/Medium/High risks)
+10. OUTLOOK FOR NEXT ${period === 'week' ? '7 DAYS' : '30 DAYS'}
+
+Make it professional, data-driven, and specific to Indian dairy farming.`;
+
+  try {
+    const reply = await callClaude(prompt, CLAUDE_SYSTEM, []);
+    lastGeneratedReportText = reply;
+    resultEl.className = 'ai-result success';
+    resultEl.innerHTML = `<h4>📋 Farm Performance Report — ${new Date().toLocaleDateString('en-IN')}</h4>${formatAIText(reply)}`;
+    // Show export panel
+    exportPanel.style.display = 'block';
+    showToast('✅ Report generated! You can now export it.', 'success');
+    // Build charts
+    buildMonthlyMilkChart();
+    buildExpenseBreakChart();
+  } catch(err) {
+    resultEl.className = 'ai-result danger';
+    resultEl.innerHTML = `<h4>⚠️ Error</h4><p>${escHtml(err.message || 'Could not connect to AI.')}</p>`;
+  }
+  btn.disabled = false;
+}
+
+/* ═══════════════════════════════════════
+   INIT
+═══════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', () => {
+  loadSession();
+  if(AUTH.currentUser) enterApp();
+  else showAuthScreen();
+  setTodayDates();
+  setupNavigation();
+  setupSidebar();
+  setupAiTabs();
+  setupMilkPreview();
+  simulateWeather();
+  checkExpiryAlerts();
+});
+
+function setTodayDates() {
+  const today = new Date().toISOString().split('T')[0];
+  document.querySelectorAll('input[type="date"]').forEach(el => el.value = today);
+}
+
+/* ═══ NAVIGATION ═══ */
+function setupNavigation() {
+  document.querySelectorAll('.nav-item').forEach(item => {
+    item.addEventListener('click', e => {
+      e.preventDefault();
+      navigateTo(item.dataset.page);
+      if(window.innerWidth <= 768) document.getElementById('sidebar').classList.remove('open');
+    });
+  });
+}
+function navigateTo(page) {
+  const adminOnlyPages = ['animals','milk','feed','expiry','inventory','finance','reports','users'];
+  if(AUTH.currentUser?.role==='customer' && adminOnlyPages.includes(page)) {
+    showToast('🔒 Admin access required for this section','error');
+    return;
+  }
+  document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+  document.querySelector(`[data-page="${page}"]`)?.classList.add('active');
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(`page-${page}`)?.classList.add('active');
+  const titles = {dashboard:'Dashboard',animals:'Animal Management',milk:'Milk Tracking',feed:'Feed & Nutrition',finance:'Expenses & Profit',inventory:'Inventory',ai:'AI Assistant',reports:'Reports & Analytics','dairy-products':'Dairy Products','expiry':'Expiry Tracker',users:'User Management'};
+  document.getElementById('pageTitle').textContent = titles[page] || page;
+  const loaders = {dashboard:loadDashboard,animals:loadAnimals,milk:loadMilkRecords,feed:loadFeedRecords,finance:loadFinance,inventory:loadInventory,ai:initAiPage,reports:loadReports,'dairy-products':loadDairyProducts,'expiry':loadExpiryTracker,users:loadUsers};
+  if(loaders[page]) loaders[page]();
+}
+function setupSidebar() {
+  document.getElementById('toggleSidebar').addEventListener('click', () => {
+    const sb = document.getElementById('sidebar');
+    const mc = document.getElementById('mainContent');
+    if(window.innerWidth > 768) {sb.classList.toggle('hidden');mc.classList.toggle('full');}
+    else sb.classList.toggle('open');
+  });
+}
+
+/* ═══ DASHBOARD ═══ */
+function loadDashboard() {
+  populateAnimalDropdowns();
+  const healthy = DB.animals.filter(a=>a.status==='Healthy').length;
+  const sick = DB.animals.filter(a=>a.status==='Sick').length;
+  animateCounter('kpiAnimals', DB.animals.length);
+  document.getElementById('kpiHealthy').textContent = `${healthy} Healthy · ${sick} Sick`;
+  document.getElementById('topbarAnimals').textContent = `${DB.animals.length} Animals`;
+  const dates = [...new Set(DB.milk_records.map(r=>r.date))].sort();
+  const latestDate = dates[dates.length-1];
+  const todayMilk = DB.milk_records.filter(r=>r.date===latestDate).reduce((s,r)=>s+r.total,0);
+  animateCounter('kpiMilk', todayMilk, 1);
+  document.getElementById('kpiMilkDate').textContent = `Date: ${latestDate}`;
+  const totalIncome = DB.income.reduce((s,i)=>s+i.amount,0);
+  const totalExpense = DB.expenses.reduce((s,e)=>s+e.amount,0);
+  const profit = totalIncome - totalExpense;
+  animateCounter('kpiProfit', profit);
+  const totalLitres = DB.income.reduce((s,i)=>s+(i.litres||0),0);
+  document.getElementById('kpiCostLitre').textContent = `Cost/L: ₹${totalLitres?(totalExpense/totalLitres).toFixed(2):'—'}`;
+  const trend = document.getElementById('profitTrend');
+  trend.textContent = profit>=0?'↑ Profitable':'↓ Loss';
+  trend.className = `kpi-trend ${profit>=0?'up':'down'}`;
+  const lowStock = DB.inventory.filter(i=>i.quantity<=i.min_threshold);
+  animateCounter('kpiAlerts', lowStock.length);
+  document.getElementById('kpiAlertItems').textContent = lowStock.length ? lowStock.map(i=>i.item).slice(0,2).join(', ')+(lowStock.length>2?'…':'') : 'All stocked OK';
+  animateCounter('kpiProducts', DB.dairy_products.length);
+  if(lowStock.length>0) {
+    document.getElementById('stockTrend').style.display='';
+    document.getElementById('notifDot').style.display='';
+    if(AUTH.currentUser?.role==='admin') {
+      document.getElementById('alertBar').style.display='flex';
+      document.getElementById('alertText').textContent=`⚠️ Low stock: ${lowStock.map(i=>i.item).join(', ')}`;
+    }
+  }
+  if(sick>0) document.getElementById('sickBadge').style.display='';
+  if(AUTH.currentUser?.role==='admin') {
+    buildMilkLineChart(dates, latestDate);
+    buildProfitPieChart(totalIncome, totalExpense, Math.max(profit,0));
+    buildAnimalBarChart(latestDate);
+    buildActivityFeed();
+  }
+}
+
+function buildMilkLineChart(dates, latestDate) {
+  const last7 = dates.slice(-7);
+  const summaryMap = {};
+  DB.milk_records.forEach(r=>{summaryMap[r.date]=(summaryMap[r.date]||0)+r.total;});
+  const vals = last7.map(d=>summaryMap[d]||0);
+  const avg = vals.length?(vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(1):0;
+  document.getElementById('milkAvgBadge').textContent=`Avg ${avg}L`;
+  const ctx = document.getElementById('milkLineChart').getContext('2d');
+  if(charts.milkLine) charts.milkLine.destroy();
+  charts.milkLine = new Chart(ctx,{type:'line',data:{labels:last7.map(d=>d.slice(5)),datasets:[{label:'Total Milk (L)',data:vals,borderColor:'#22c55e',backgroundColor:'rgba(34,197,94,0.08)',borderWidth:2.5,fill:true,tension:0.4,pointRadius:5,pointBackgroundColor:'#0d1117',pointBorderColor:'#22c55e',pointBorderWidth:2}]},options:{animation:{duration:900},plugins:{legend:{display:false}},scales:{x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#64748b',font:{size:11}}},y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#64748b',callback:v=>`${v}L`},beginAtZero:false}}}});
+}
+function buildProfitPieChart(inc,exp,profit) {
+  const ctx = document.getElementById('profitPieChart').getContext('2d');
+  if(charts.pie) charts.pie.destroy();
+  charts.pie = new Chart(ctx,{type:'doughnut',data:{labels:['Income','Expense','Net Profit'],datasets:[{data:[inc,exp,profit],backgroundColor:['rgba(59,130,246,0.8)','rgba(244,63,94,0.8)','rgba(34,197,94,0.8)'],borderColor:['#3b82f6','#f43f5e','#22c55e'],borderWidth:1.5}]},options:{animation:{duration:900},cutout:'65%',plugins:{legend:{position:'bottom',labels:{color:'#94a3b8',padding:10,font:{size:11}}}}}});
+}
+function buildAnimalBarChart(latestDate) {
+  const producing = DB.animals.filter(a=>a.status!=='Dry');
+  const labels = producing.map(a=>a.name||a.id);
+  const vals = producing.map(a=>{const r=DB.milk_records.find(r=>r.date===latestDate&&r.animal_id===a.id);return r?r.total:0;});
+  const ctx = document.getElementById('animalBarChart').getContext('2d');
+  if(charts.animalBar) charts.animalBar.destroy();
+  const colors=['#22c55e','#3b82f6','#f59e0b','#a78bfa','#22d3ee'];
+  charts.animalBar = new Chart(ctx,{type:'bar',data:{labels,datasets:[{label:'Milk (L)',data:vals,backgroundColor:labels.map((_,i)=>colors[i%5]+'88'),borderColor:labels.map((_,i)=>colors[i%5]),borderWidth:1.5,borderRadius:6,borderSkipped:false}]},options:{animation:{duration:900},plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{color:'#64748b'}},y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#64748b',callback:v=>`${v}L`},beginAtZero:true}}}});
+}
+function buildActivityFeed() {
+  const feed = document.getElementById('activityFeed');
+  const activities=[
+    {dot:'#22c55e',text:`<strong>COW001 (Lakshmi)</strong> — 17L milk logged`,time:'Today 6am'},
+    {dot:'#3b82f6',text:`<strong>Expense</strong> ₹4,500 — Feed purchase`,time:'Today'},
+    {dot:'#f59e0b',text:`<strong>COW003 (Meena)</strong> — Status changed to Watch`,time:'Yesterday'},
+    {dot:'#f43f5e',text:`<strong>Dewormer Tablets</strong> expiring soon (Apr 25)`,time:'Alert'},
+    {dot:'#22d3ee',text:`<strong>Inventory</strong> Concentrate Feed is running low`,time:'2 days ago'},
+    {dot:'#22c55e',text:`<strong>Income</strong> ₹13,865 from milk sale logged`,time:'Apr 20'}
+  ];
+  feed.innerHTML=activities.map(a=>`<div class="activity-item"><div class="activity-dot" style="background:${a.dot}"></div><div class="activity-text">${a.text}</div><div class="activity-time">${a.time}</div></div>`).join('');
+}
+
+/* ═══ ANIMALS ═══ */
+function loadAnimals() { populateAnimalDropdowns(); renderAnimalsTable(DB.animals); }
+function renderAnimalsTable(animals) {
+  const tbody = document.getElementById('animalsBody');
+  if(!animals.length){tbody.innerHTML='<tr><td colspan="8" class="loading">No animals found.</td></tr>';return;}
+  tbody.innerHTML=animals.map(a=>`<tr><td><strong style="color:#fff">${a.id}</strong></td><td>${a.name||'—'}</td><td><span style="color:var(--txt2)">${a.breed}</span></td><td>${a.age} yrs</td><td>${a.weight} kg</td><td>${a.lactation_cycle}</td><td><span class="badge badge-${(a.status||'healthy').toLowerCase()}">${a.status}</span></td><td><div class="icon-btn-row"><button class="btn-icon" onclick="viewHealth('${a.id}')" title="Health History">📋</button><button class="btn-icon" onclick="deleteAnimal('${a.id}')" title="Delete" style="color:var(--rose)">🗑️</button></div></td></tr>`).join('');
+}
+function filterAnimals() {
+  const q=document.getElementById('animalSearch').value.toLowerCase();
+  const statusF=document.getElementById('animalStatusFilter').value;
+  const breedF=document.getElementById('animalBreedFilter').value;
+  renderAnimalsTable(DB.animals.filter(a=>{const mQ=!q||(a.id+a.name+a.breed).toLowerCase().includes(q);const mS=!statusF||a.status===statusF;const mB=!breedF||a.breed===breedF;return mQ&&mS&&mB;}));
+}
+function addAnimal() {
+  const id=document.getElementById('aId').value.trim();
+  if(!id){showToast('Animal ID required','error');return;}
+  if(DB.animals.find(a=>a.id===id)){showToast('ID already exists','error');return;}
+  DB.animals.push({id,name:document.getElementById('aName').value.trim(),breed:document.getElementById('aBreed').value,age:+document.getElementById('aAge').value,weight:+document.getElementById('aWeight').value,lactation_cycle:+document.getElementById('aLactation').value,status:document.getElementById('aStatus').value,notes:document.getElementById('aNotes').value.trim(),health_history:[]});
+  closeModal('addAnimalModal');showToast('✅ Animal added!','success');loadAnimals();
+  document.getElementById('aId').value='';document.getElementById('aName').value='';
+}
+function deleteAnimal(id) {
+  if(!confirm(`Delete ${id}?`)) return;
+  const idx=DB.animals.findIndex(a=>a.id===id);
+  if(idx!==-1) DB.animals.splice(idx,1);
+  showToast(`🗑️ ${id} deleted`,'info');loadAnimals();
+}
+function viewHealth(id) {
+  const animal=DB.animals.find(a=>a.id===id);if(!animal) return;
+  document.getElementById('healthModalTitle').textContent=`${animal.name||id} (${id})`;
+  const history=animal.health_history||[];
+  document.getElementById('healthModalBody').innerHTML=history.length
+    ?`<div class="timeline">${history.map(h=>`<div class="timeline-item"><div class="timeline-date">${h.slice(0,10)}</div><div class="timeline-content"><strong>${h.slice(12)||h}</strong></div></div>`).join('')}</div>`
+    :'<div class="empty-state"><div class="empty-icon">📋</div><p>No health records.</p></div>';
+  openModal('healthModal');
+}
+
+/* ═══ MILK ═══ */
+function loadMilkRecords(){renderMilkTable(DB.milk_records.slice().reverse());populateAnimalDropdowns();}
+function renderMilkTable(records){
+  const tbody=document.getElementById('milkBody');
+  if(!records.length){tbody.innerHTML='<tr><td colspan="5" class="loading">No records found.</td></tr>';return;}
+  tbody.innerHTML=records.slice(0,50).map(r=>`<tr><td>${r.date}</td><td><strong style="color:#fff">${r.animal_id}</strong></td><td>${r.morning} L</td><td>${r.evening} L</td><td><strong style="color:var(--accent)">${r.total} L</strong></td></tr>`).join('');
+}
+function filterMilk(){const q=document.getElementById('milkSearch').value.toLowerCase();renderMilkTable(DB.milk_records.filter(r=>!q||r.animal_id.toLowerCase().includes(q)).slice().reverse());}
+function setupMilkPreview(){
+  ['mMorning','mEvening'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.addEventListener('input',()=>{
+      const m=+document.getElementById('mMorning').value||0;
+      const e=+document.getElementById('mEvening').value||0;
+      document.getElementById('milkTotalPreview').textContent=(m+e).toFixed(1)+' L';
+    });
+  });
+}
+function addMilkRecord(){
+  const date=document.getElementById('mDate').value;
+  const animal=document.getElementById('mAnimal').value;
+  const morning=+document.getElementById('mMorning').value;
+  const evening=+document.getElementById('mEvening').value;
+  if(!date||!animal){showToast('Fill all required fields','error');return;}
+  DB.milk_records.push({date,animal_id:animal,morning,evening,total:morning+evening});
+  closeModal('addMilkModal');showToast('✅ Milk record added!','success');loadMilkRecords();
+}
+
+/* ═══ FEED ═══ */
+function loadFeedRecords(){
+  const tbody=document.getElementById('feedBody');
+  tbody.innerHTML=DB.feed_records.slice().reverse().map(r=>`<tr><td>${r.date}</td><td><strong style="color:#fff">${r.animal_id}</strong></td><td><span class="badge badge-feed">${r.feed_type}</span></td><td>${r.quantity_kg} kg</td><td>₹${r.cost_per_kg}</td><td><strong style="color:var(--amber)">₹${r.total_cost}</strong></td></tr>`).join('')||'<tr><td colspan="6" class="loading">No records.</td></tr>';
+  populateAnimalDropdowns();
+}
+function addFeedRecord(){
+  const qty=+document.getElementById('fdQty').value;
+  const cost=+document.getElementById('fdCost').value;
+  DB.feed_records.push({date:document.getElementById('fdDate').value,animal_id:document.getElementById('fdAnimal').value,feed_type:document.getElementById('fdType').value,quantity_kg:qty,cost_per_kg:cost,total_cost:qty*cost});
+  closeModal('addFeedModal');showToast('✅ Feed record added!','success');loadFeedRecords();
+}
+
+/* ═══ FINANCE ═══ */
+function loadFinance(){
+  const totalIncome=DB.income.reduce((s,i)=>s+i.amount,0);
+  const totalExpense=DB.expenses.reduce((s,e)=>s+e.amount,0);
+  const profit=totalIncome-totalExpense;
+  const totalLitres=DB.income.reduce((s,i)=>s+(i.litres||0),0);
+  document.getElementById('finIncome').textContent=`₹${totalIncome.toLocaleString()}`;
+  document.getElementById('finExpense').textContent=`₹${totalExpense.toLocaleString()}`;
+  document.getElementById('finProfit').textContent=`₹${profit.toLocaleString()}`;
+  document.getElementById('finCostLitre').textContent=`₹${totalLitres?(totalExpense/totalLitres).toFixed(2):'0'}`;
+  document.getElementById('expenseBody').innerHTML=DB.expenses.slice().reverse().slice(0,20).map(e=>`<tr><td>${e.date}</td><td><span class="badge badge-${e.category.toLowerCase()}">${e.category}</span></td><td style="color:var(--txt2)">${e.description}</td><td><strong style="color:var(--rose)">₹${e.amount.toLocaleString()}</strong></td><td><button class="btn-icon" onclick="deleteExpense(${e.id})" style="color:var(--rose)">🗑️</button></td></tr>`).join('')||'<tr><td colspan="5" class="loading">No expenses.</td></tr>';
+  document.getElementById('incomeBody').innerHTML=DB.income.slice().reverse().slice(0,20).map(i=>`<tr><td>${i.date}</td><td>${i.source}</td><td>${i.litres||'—'}</td><td><strong style="color:var(--accent)">₹${i.amount.toLocaleString()}</strong></td><td><button class="btn-icon" onclick="deleteIncome(${i.id})" style="color:var(--rose)">🗑️</button></td></tr>`).join('')||'<tr><td colspan="5" class="loading">No income records.</td></tr>';
+}
+function deleteExpense(id){const idx=DB.expenses.findIndex(e=>e.id===id);if(idx!==-1) DB.expenses.splice(idx,1);showToast('Expense deleted','info');loadFinance();}
+function deleteIncome(id){const idx=DB.income.findIndex(i=>i.id===id);if(idx!==-1) DB.income.splice(idx,1);showToast('Income record deleted','info');loadFinance();}
+
+let expIdCounter=8, incIdCounter=5;
+function addExpense(){
+  expIdCounter++;
+  DB.expenses.push({id:expIdCounter,date:document.getElementById('expDate').value,category:document.getElementById('expCat').value,description:document.getElementById('expDesc').value,amount:+document.getElementById('expAmt').value});
+  closeModal('addExpModal');showToast('✅ Expense added!','success');loadFinance();
+}
+function addIncome(){
+  incIdCounter++;
+  const litres=+document.getElementById('incLitres').value;
+  const price=+document.getElementById('incPrice').value;
+  DB.income.push({id:incIdCounter,date:document.getElementById('incDate').value,source:document.getElementById('incSource').value,litres,price_per_litre:price,amount:litres*price});
+  closeModal('addIncModal');showToast('✅ Income added!','success');loadFinance();
+}
+
+/* ═══ EXCEL EXPORT ═══ */
+function exportToExcel(type) {
+  const wb = XLSX.utils.book_new();
+  const today = new Date().toLocaleDateString('en-IN');
+
+  if(type==='expenses'||type==='full-report'||type==='ai-report'){
+    const expData=[['EXPENSE REPORT — DairyAI Pro','','',''],['Generated: '+today,'','',''],['','','',''],['Date','Category','Description','Amount (₹)'],...DB.expenses.map(e=>[e.date,e.category,e.description,e.amount]),['','','',''],['','','TOTAL',DB.expenses.reduce((s,e)=>s+e.amount,0)]];
+    const ws=XLSX.utils.aoa_to_sheet(expData);ws['!cols']=[{wch:14},{wch:16},{wch:36},{wch:16}];
+    XLSX.utils.book_append_sheet(wb,ws,'Expenses');
+  }
+  if(type==='income'||type==='full-report'||type==='ai-report'){
+    const incData=[['INCOME REPORT — DairyAI Pro','','','',''],['Generated: '+today,'','','',''],['','','','',''],['Date','Source','Litres','Price/L (₹)','Total (₹)'],...DB.income.map(i=>[i.date,i.source,i.litres||0,i.price_per_litre||0,i.amount]),['','','','',''],['','','','TOTAL',DB.income.reduce((s,i)=>s+i.amount,0)]];
+    const ws=XLSX.utils.aoa_to_sheet(incData);ws['!cols']=[{wch:14},{wch:18},{wch:12},{wch:14},{wch:16}];
+    XLSX.utils.book_append_sheet(wb,ws,'Income');
+  }
+  if(type==='profit-summary'||type==='full-report'||type==='ai-report'){
+    const totalIncome=DB.income.reduce((s,i)=>s+i.amount,0);
+    const totalExpense=DB.expenses.reduce((s,e)=>s+e.amount,0);
+    const profit=totalIncome-totalExpense;
+    const totalLitres=DB.income.reduce((s,i)=>s+(i.litres||0),0);
+    const cats={};DB.expenses.forEach(e=>{cats[e.category]=(cats[e.category]||0)+e.amount;});
+    const dates=[...new Set(DB.milk_records.map(r=>r.date))].sort();
+    const avgDailyMilk=dates.length?(DB.milk_records.reduce((s,r)=>s+r.total,0)/dates.length).toFixed(1):0;
+    const plData=[['PROFIT & LOSS SUMMARY — DairyAI Pro',''],['Generated: '+today,''],['',''],['INCOME SUMMARY',''],['Total Income (₹)',totalIncome],['Total Litres Sold',totalLitres],['Avg Price per Litre (₹)',totalLitres?(totalIncome/totalLitres).toFixed(2):0],['',''],['EXPENSE SUMMARY',''],['Total Expenses (₹)',totalExpense],...Object.entries(cats).map(([k,v])=>['  — '+k,v]),['',''],['NET PROFIT/LOSS (₹)',profit],['Cost per Litre (₹)',totalLitres?(totalExpense/totalLitres).toFixed(2):0],['Profit Margin (%)',totalIncome?((profit/totalIncome)*100).toFixed(1)+'%':'—'],['',''],['MILK PRODUCTION',''],['Average Daily Yield (L)',avgDailyMilk],['Total Milk Records',DB.milk_records.length],['',''],['ANIMAL SUMMARY',''],['Total Animals',DB.animals.length],['Healthy',DB.animals.filter(a=>a.status==='Healthy').length],['Under Watch',DB.animals.filter(a=>a.status==='Watch').length],['Sick',DB.animals.filter(a=>a.status==='Sick').length],['Dry',DB.animals.filter(a=>a.status==='Dry').length]];
+    const ws=XLSX.utils.aoa_to_sheet(plData);ws['!cols']=[{wch:36},{wch:20}];
+    XLSX.utils.book_append_sheet(wb,ws,'P&L Summary');
+  }
+
+  // AI Report sheet — only when exporting AI-generated report
+  if(type==='ai-report' && lastGeneratedReportText) {
+    const reportLines = lastGeneratedReportText.split('\n').filter(l=>l.trim());
+    const reportData = [
+      ['AI FARM PERFORMANCE REPORT — DairyAI Pro',''],
+      ['Generated: '+today,''],
+      ['',''],
+      ...reportLines.map(line => [line.replace(/\*\*/g,'').replace(/^#+\s*/,''), ''])
+    ];
+    const ws = XLSX.utils.aoa_to_sheet(reportData);
+    ws['!cols'] = [{wch:80},{wch:20}];
+    XLSX.utils.book_append_sheet(wb, ws, 'AI Report');
+  }
+
+  if(type==='full-report'||type==='ai-report'){
+    const milkData=[['MILK PRODUCTION LOG — DairyAI Pro','','','',''],['Generated: '+today,'','','',''],['','','','',''],['Date','Animal ID','Morning (L)','Evening (L)','Total (L)'],...DB.milk_records.map(r=>[r.date,r.animal_id,r.morning,r.evening,r.total])];
+    const ws=XLSX.utils.aoa_to_sheet(milkData);ws['!cols']=[{wch:14},{wch:12},{wch:14},{wch:14},{wch:12}];
+    XLSX.utils.book_append_sheet(wb,ws,'Milk Log');
+    const invData=[['INVENTORY REPORT — DairyAI Pro','','','',''],['Generated: '+today,'','','',''],['','','','',''],['Item','Unit','Quantity','Min Level','Cost/Unit (₹)','Status'],...DB.inventory.map(i=>[i.item,i.unit,i.quantity,i.min_threshold,i.cost_per_unit,i.quantity<=i.min_threshold?'LOW STOCK':'OK'])];
+    const ws2=XLSX.utils.aoa_to_sheet(invData);ws2['!cols']=[{wch:22},{wch:10},{wch:12},{wch:12},{wch:14},{wch:12}];
+    XLSX.utils.book_append_sheet(wb,ws2,'Inventory');
+    const animalData=[['ANIMAL REGISTER — DairyAI Pro','','','','',''],['Generated: '+today,'','','','',''],['','','','','',''],['ID','Name','Breed','Age (yrs)','Weight (kg)','Lactation','Status'],...DB.animals.map(a=>[a.id,a.name,a.breed,a.age,a.weight,a.lactation_cycle,a.status])];
+    const ws3=XLSX.utils.aoa_to_sheet(animalData);ws3['!cols']=[{wch:12},{wch:14},{wch:20},{wch:10},{wch:12},{wch:12},{wch:12}];
+    XLSX.utils.book_append_sheet(wb,ws3,'Animals');
+    const expiryData=[['EXPIRY TRACKER — DairyAI Pro','','','',''],['Generated: '+today,'','','',''],['','','','',''],['Item','Type','Batch','Expiry Date','Qty','Status'],...DB.expiry_items.map(i=>{const d=getDaysLeft(i.exp_date);const s=d<=0?'EXPIRED':d<=7?'EXPIRING SOON':'OK';return [i.name,i.type,i.batch,i.exp_date,i.quantity,s];})];
+    const ws4=XLSX.utils.aoa_to_sheet(expiryData);ws4['!cols']=[{wch:30},{wch:12},{wch:14},{wch:14},{wch:8},{wch:14}];
+    XLSX.utils.book_append_sheet(wb,ws4,'Expiry Tracker');
+  }
+
+  const filenames={'expenses':'DairyAI_Expenses.xlsx','income':'DairyAI_Income.xlsx','profit-summary':'DairyAI_PnL_Summary.xlsx','full-report':'DairyAI_Full_Financial_Report.xlsx','ai-report':'DairyAI_AI_Performance_Report.xlsx'};
+  const filename = filenames[type] || 'DairyAI_Export.xlsx';
+  XLSX.writeFile(wb, filename);
+  showToast(`✅ ${filename} downloaded!`, 'success');
+}
+
+/* ═══ INVENTORY ═══ */
+function loadInventory(){
+  const tbody=document.getElementById('inventoryBody');
+  tbody.innerHTML=DB.inventory.map(i=>{
+    const pct=Math.min(100,Math.round((i.quantity/Math.max(i.min_threshold*3,i.quantity))*100));
+    const isLow=i.quantity<=i.min_threshold;
+    const barColor=isLow?'rose':pct<60?'amber':'';
+    return `<tr><td><strong style="color:#fff">${i.item}</strong></td><td><span style="color:var(--txt3)">${i.unit}</span></td><td><strong>${i.quantity}</strong></td><td>${i.min_threshold}</td><td><div style="display:flex;align-items:center;gap:8px"><div class="progress-bar" style="width:80px"><div class="progress-fill ${barColor}" style="width:${pct}%"></div></div><span style="font-size:0.72rem;color:var(--txt3)">${pct}%</span></div></td><td>₹${i.cost_per_unit}</td><td><span class="badge ${isLow?'badge-low':'badge-ok'}">${isLow?'⚠️ Low Stock':'✅ OK'}</span></td></tr>`;
+  }).join('')||'<tr><td colspan="7" class="loading">No items.</td></tr>';
+}
+function updateStock(){
+  const item=document.getElementById('stockItem').value.trim();
+  if(!item){showToast('Item name required','error');return;}
+  const existing=DB.inventory.find(i=>i.item.toLowerCase()===item.toLowerCase());
+  const data={item,unit:document.getElementById('stockUnit').value,quantity:+document.getElementById('stockQty').value,min_threshold:+document.getElementById('stockMin').value,cost_per_unit:+document.getElementById('stockCost').value};
+  if(existing) Object.assign(existing,data);else DB.inventory.push(data);
+  closeModal('addStockModal');showToast('✅ Inventory updated!','success');loadInventory();
+}
+
+/* ═══ DAIRY PRODUCTS ═══ */
+let currentProductFilter = 'all';
+function loadDairyProducts(){filterProducts(currentProductFilter);}
+function filterProducts(cat){
+  currentProductFilter=cat;
+  document.querySelectorAll('[id^="pcat-"]').forEach(b=>{b.style.cssText='';b.className='btn btn-ghost btn-sm';});
+  const activeBtn=document.getElementById(`pcat-${cat}`);
+  if(activeBtn){activeBtn.style.cssText='background:var(--accent);color:#0d1117;padding:5px 12px;font-size:0.75rem;border-radius:var(--radius-sm);border:none;cursor:pointer;font-weight:600;display:inline-flex;align-items:center;gap:6px';}
+  const products=cat==='all'?DB.dairy_products:DB.dairy_products.filter(p=>p.category===cat);
+  renderProductCards(products);
+}
+function renderProductCards(products){
+  const grid=document.getElementById('productsGrid');
+  if(!products.length){grid.innerHTML='<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">🧀</div><p>No products in this category.</p></div>';return;}
+  const isAdmin=AUTH.currentUser?.role==='admin';
+  grid.innerHTML=products.map(p=>{
+    const stockPct=Math.min(100,Math.round((p.stock/Math.max(p.min_stock*3,p.stock))*100));
+    const isLow=p.stock<=p.min_stock;
+    const barColor=isLow?'rose':stockPct<60?'amber':'';
+    return `<div class="product-card">
+      <div class="product-img ${p.bg}">
+        <span style="filter:drop-shadow(0 4px 12px rgba(0,0,0,0.3))">${p.emoji}</span>
+        <div style="position:absolute;top:10px;right:10px"><span class="badge ${isLow?'badge-low':'badge-ok'}">${isLow?'⚠️ Low':'✅ In Stock'}</span></div>
+      </div>
+      <div class="product-info">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div><div class="product-name">${p.name}</div><div class="product-category">${p.category.toUpperCase()}</div></div>
+          <div style="text-align:right"><div class="product-price">₹${p.price}</div><div class="product-unit">per ${p.unit}</div></div>
+        </div>
+        <div class="product-desc">${p.desc}</div>
+        <div class="product-meta">
+          <div class="product-meta-item">Fat: <span>${p.fat}%</span></div>
+          <div class="product-meta-item">Protein: <span>${p.protein}%</span></div>
+          <div class="product-meta-item">Cal: <span>${p.calories}/100g</span></div>
+          <div class="product-meta-item">Shelf: <span>${p.shelf_life}d</span></div>
+        </div>
+        <div class="product-stock-bar">
+          <div class="product-stock-label"><span>Stock: ${p.stock} ${p.unit}s</span><span style="color:var(--txt3)">Min: ${p.min_stock}</span></div>
+          <div class="progress-bar"><div class="progress-fill ${barColor}" style="width:${stockPct}%"></div></div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:12px">
+          ${isAdmin
+            ? `<button class="btn btn-secondary btn-sm" style="flex:1" onclick="editProductStock(${p.id})">📦 Update Stock</button><button class="btn btn-danger btn-sm" onclick="deleteProduct(${p.id})">🗑️</button>`
+            : `<button class="btn btn-primary btn-sm" style="flex:1" onclick="orderProduct(${p.id})">🛒 Order Now</button>`
+          }
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+function orderProduct(id){const p=DB.dairy_products.find(x=>x.id===id);if(!p) return;showToast(`✅ "${p.name}" added to order — Contact admin to confirm!`,'success');}
+function addProduct(){
+  const name=document.getElementById('pName').value.trim();
+  if(!name){showToast('Product name required','error');return;}
+  DB.productIdCounter++;
+  const catEmojis={liquid:'🥛',solid:'🧀',fat:'🧈',fermented:'🥣',processed:'🍮'};
+  const catBgs={liquid:'prod-bg-milk',solid:'prod-bg-paneer',fat:'prod-bg-butter',fermented:'prod-bg-yogurt',processed:'prod-bg-khoa'};
+  const cat=document.getElementById('pCategory').value;
+  DB.dairy_products.push({id:DB.productIdCounter,name,category:cat,emoji:catEmojis[cat]||'🥛',bg:catBgs[cat]||'prod-bg-milk',desc:document.getElementById('pDesc').value,price:+document.getElementById('pPrice').value,unit:document.getElementById('pUnit').value,stock:+document.getElementById('pStock').value,min_stock:+document.getElementById('pMinStock').value,fat:+document.getElementById('pFat').value,protein:+document.getElementById('pProtein').value,shelf_life:+document.getElementById('pShelfLife').value,carbs:0,calories:0});
+  closeModal('addProductModal');showToast('✅ Product added!','success');document.getElementById('pName').value='';loadDairyProducts();
+}
+function editProductStock(id){
+  const p=DB.dairy_products.find(p=>p.id===id);if(!p) return;
+  const qty=prompt(`Update stock for "${p.name}" (current: ${p.stock} ${p.unit}s):\nEnter new quantity:`);
+  if(qty===null) return;
+  const newQty=+qty;
+  if(isNaN(newQty)||newQty<0){showToast('Invalid quantity','error');return;}
+  p.stock=newQty;showToast(`✅ Stock updated to ${newQty}!`,'success');loadDairyProducts();
+}
+function deleteProduct(id){
+  if(!confirm('Delete this product?')) return;
+  const idx=DB.dairy_products.findIndex(p=>p.id===id);
+  if(idx!==-1) DB.dairy_products.splice(idx,1);
+  showToast('Product deleted','info');loadDairyProducts();
+}
+
+/* ═══ EXPIRY ═══ */
+function checkExpiryAlerts(){
+  const today=new Date();
+  const expiring=DB.expiry_items.filter(i=>{const exp=new Date(i.exp_date);const d=Math.ceil((exp-today)/(1000*60*60*24));return d<=7&&d>0;});
+  const expired=DB.expiry_items.filter(i=>new Date(i.exp_date)<today);
+  if(expiring.length+expired.length>0){document.getElementById('expiryBadge').style.display='';document.getElementById('expiryBadge').textContent=expiring.length+expired.length;}
+}
+function loadExpiryTracker(){renderExpirySummary();renderExpiryTable(DB.expiry_items);}
+function renderExpirySummary(){
+  const today=new Date();
+  const expired=DB.expiry_items.filter(i=>new Date(i.exp_date)<today);
+  const expiring=DB.expiry_items.filter(i=>{const d=Math.ceil((new Date(i.exp_date)-today)/(1000*60*60*24));return d>0&&d<=7;});
+  const fresh=DB.expiry_items.filter(i=>{const d=Math.ceil((new Date(i.exp_date)-today)/(1000*60*60*24));return d>7;});
+  document.getElementById('expirySummary').innerHTML=`<div class="expiry-stat red"><div class="es-val">${expired.length}</div><div class="es-label">⛔ Expired</div></div><div class="expiry-stat amber"><div class="es-val">${expiring.length}</div><div class="es-label">⚠️ Expiring Soon</div></div><div class="expiry-stat green"><div class="es-val">${fresh.length}</div><div class="es-label">✅ Fresh / OK</div></div>`;
+}
+function getDaysLeft(expDate){
+  const today=new Date();today.setHours(0,0,0,0);
+  const exp=new Date(expDate);exp.setHours(0,0,0,0);
+  return Math.ceil((exp-today)/(1000*60*60*24));
+}
+function getExpiryStatus(daysLeft){
+  if(daysLeft<=0) return {chipCls:'days-chip expired',text:`${Math.abs(daysLeft)}d ago`};
+  if(daysLeft<=7) return {chipCls:'days-chip expiring',text:`${daysLeft}d left`};
+  return {chipCls:'days-chip fresh',text:`${daysLeft}d left`};
+}
+function renderExpiryTable(items){
+  const tbody=document.getElementById('expiryBody');
+  if(!items.length){tbody.innerHTML='<tr><td colspan="8" class="loading">No items found.</td></tr>';return;}
+  tbody.innerHTML=items.map(i=>{
+    const daysLeft=getDaysLeft(i.exp_date);
+    const st=getExpiryStatus(daysLeft);
+    return `<tr><td><strong style="color:#fff">${i.name}</strong></td><td><span class="badge badge-${i.type==='Medicine'?'vet':i.type==='Feed'?'feed':'dry'}">${i.type}</span></td><td><span style="color:var(--txt3);font-family:monospace">${i.batch||'—'}</span></td><td>${i.mfg_date||'—'}</td><td>${i.exp_date}</td><td>${i.quantity}</td><td><span class="${st.chipCls}">${st.text}</span></td><td><button class="btn-icon" onclick="deleteExpiryItem(${i.id})" title="Delete" style="color:var(--rose)">🗑️</button></td></tr>`;
+  }).join('');
+}
+function filterExpiry(){
+  const q=document.getElementById('expirySearch').value.toLowerCase();
+  const statusF=document.getElementById('expiryStatusFilter').value;
+  const typeF=document.getElementById('expiryTypeFilter').value;
+  const filtered=DB.expiry_items.filter(i=>{
+    const daysLeft=getDaysLeft(i.exp_date);
+    const mQ=!q||i.name.toLowerCase().includes(q)||(i.batch||'').toLowerCase().includes(q);
+    let mS=true;
+    if(statusF==='expired') mS=daysLeft<=0;
+    else if(statusF==='expiring') mS=daysLeft>0&&daysLeft<=7;
+    else if(statusF==='fresh') mS=daysLeft>7;
+    const mT=!typeF||i.type===typeF;
+    return mQ&&mS&&mT;
+  });
+  renderExpiryTable(filtered);
+}
+function addExpiryItem(){
+  const name=document.getElementById('exItem').value.trim();
+  const expDate=document.getElementById('exExp').value;
+  if(!name||!expDate){showToast('Item name & expiry date required','error');return;}
+  DB.expiry_items.push({id:DB.expIdCounter++,name,type:document.getElementById('exType').value,batch:document.getElementById('exBatch').value,quantity:+document.getElementById('exQty').value,mfg_date:document.getElementById('exMfg').value,exp_date:expDate,notes:document.getElementById('exNotes').value});
+  closeModal('addExpiryModal');showToast('✅ Item added!','success');checkExpiryAlerts();loadExpiryTracker();
+}
+function deleteExpiryItem(id){
+  const idx=DB.expiry_items.findIndex(i=>i.id===id);
+  if(idx!==-1) DB.expiry_items.splice(idx,1);
+  showToast('Item removed','info');loadExpiryTracker();checkExpiryAlerts();
+}
+
+/* ═══ REPORTS ═══ */
+function loadReports(){buildMonthlyMilkChart();buildExpenseBreakChart();}
+function buildMonthlyMilkChart(){
+  const summaryMap={};
+  DB.milk_records.forEach(r=>{summaryMap[r.date]=(summaryMap[r.date]||0)+r.total;});
+  const dates=Object.keys(summaryMap).sort().slice(-14);
+  const vals=dates.map(d=>summaryMap[d]);
+  const ctx=document.getElementById('monthlyMilkChart')?.getContext('2d');
+  if(!ctx) return;
+  if(charts.monthlyMilk) charts.monthlyMilk.destroy();
+  charts.monthlyMilk=new Chart(ctx,{type:'bar',data:{labels:dates.map(d=>d.slice(5)),datasets:[{label:'Milk (L)',data:vals,backgroundColor:'rgba(34,197,94,0.3)',borderColor:'#22c55e',borderWidth:1.5,borderRadius:4}]},options:{animation:{duration:700},plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{color:'#64748b',font:{size:10}}},y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#64748b'}}}}});
+}
+function buildExpenseBreakChart(){
+  const cats={};DB.expenses.forEach(e=>{cats[e.category]=(cats[e.category]||0)+e.amount;});
+  const labels=Object.keys(cats),vals=Object.values(cats);
+  const ctx=document.getElementById('expenseBreakChart')?.getContext('2d');
+  if(!ctx) return;
+  if(charts.expBreak) charts.expBreak.destroy();
+  charts.expBreak=new Chart(ctx,{type:'doughnut',data:{labels,datasets:[{data:vals,backgroundColor:['rgba(245,158,11,0.7)','rgba(244,63,94,0.7)','rgba(59,130,246,0.7)','rgba(34,197,94,0.7)','rgba(167,139,250,0.7)'],borderWidth:1}]},options:{cutout:'55%',plugins:{legend:{position:'bottom',labels:{color:'#94a3b8',padding:8,font:{size:10}}}}}});
+}
+
+/* ═══ UTILITIES ═══ */
+function populateAnimalDropdowns(){
+  const ids=DB.animals.map(a=>({id:a.id,name:a.name}));
+  ['mAnimal','hpAnimal','mpAnimal','fdAnimal'].forEach(selId=>{
+    const sel=document.getElementById(selId);if(!sel) return;
+    const cur=sel.value;
+    sel.innerHTML=ids.map(a=>`<option value="${a.id}">${a.id}${a.name?' — '+a.name:''}</option>`).join('');
+    if(cur) sel.value=cur;
+  });
+}
+function animateCounter(id,target,decimals=0){
+  const el=document.getElementById(id);if(!el) return;
+  const dur=800,step=16;let cur=0;
+  const inc=(target-cur)/(dur/step);
+  const timer=setInterval(()=>{
+    cur+=inc;
+    if(cur>=target){cur=target;clearInterval(timer);}
+    el.textContent=decimals?cur.toFixed(decimals):Math.round(cur).toLocaleString();
+  },step);
+}
+function openModal(id){document.getElementById(id)?.classList.add('open');}
+function closeModal(id){document.getElementById(id)?.classList.remove('open');}
+document.addEventListener('click',e=>{if(e.target.classList.contains('modal-overlay')) e.target.classList.remove('open');});
+
+let toastTimer;
+function showToast(message,type='info'){
+  const toast=document.getElementById('toast');
+  toast.textContent=message;toast.className=`toast show ${type}`;
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),3200);
+}
+function simulateWeather(){
+  const temps=[28,30,32,34,29,31];
+  const conditions=['Sunny','Partly Cloudy','Humid','Warm'];
+  const t=temps[Math.floor(Math.random()*temps.length)];
+  const c=conditions[Math.floor(Math.random()*conditions.length)];
+  document.getElementById('weatherTemp').textContent=`${t}°C ${c}`;
+}
+
+function escHtml(t){
+  if(typeof t!=='string') t=String(t||'');
+  return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function formatAIText(text){
+  if(!text) return '';
+  return text
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
+    .replace(/\*(.*?)\*/g,'<em>$1</em>')
+    .replace(/^#{1,2}\s+(.+)$/gm,'<h5 style="color:#fff;margin:14px 0 6px;font-family:\'Playfair Display\',serif">$1</h5>')
+    .replace(/^###\s+(.+)$/gm,'<h6 style="color:var(--txt);margin:10px 0 4px;font-weight:700">$1</h6>')
+    .replace(/^[-•*]\s+(.+)$/gm,'<li style="margin-bottom:5px;color:var(--txt2)">$1</li>')
+    .replace(/(<li[^>]*>[\s\S]*?<\/li>(\s*<li[^>]*>[\s\S]*?<\/li>)*)/g,'<ul style="padding-left:18px;margin:8px 0">$1</ul>')
+    .replace(/^(\d+)\.\s+(.+)$/gm,'<li style="margin-bottom:5px;color:var(--txt2)"><strong style="color:var(--txt)">$1.</strong> $2</li>')
+    .replace(/\|(.+)\|/g, (match) => {
+      const cells = match.split('|').filter(c=>c.trim()&&!c.match(/^[\s\-:]+$/));
+      if(!cells.length) return match;
+      return '<tr>' + cells.map(c=>`<td style="padding:7px 12px;border:1px solid var(--border);color:var(--txt2)">${c.trim()}</td>`).join('') + '</tr>';
+    })
+    .replace(/(<tr>[\s\S]*?<\/tr>\s*)+/g, m => `<table style="width:100%;border-collapse:collapse;margin:10px 0">${m}</table>`)
+    .replace(/\n\n/g,'<br><br>')
+    .replace(/\n/g,'<br>');
+}
+</script>
+</body>
+</html>
